@@ -273,11 +273,11 @@ BEGIN
         (nombre, apellidos, correo, telefono, password_hash, rol, estado)
     VALUES
         ('Andrea', 'Administracion', 'admin1@demo.cr', '8888-1001',
-         '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'administrador', 'activo'),
+         '$2y$10$6a8hkL6VEv7NGQi/dHA.s.FNbwjTrbFR1E2ml3.r3XScCueyMmUXW', 'administrador', 'activo'),
         ('Carlos', 'Administrador', 'admin2@demo.cr', '8888-1002',
-         '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'administrador', 'activo'),
+         '$2y$10$6a8hkL6VEv7NGQi/dHA.s.FNbwjTrbFR1E2ml3.r3XScCueyMmUXW', 'administrador', 'activo'),
         ('Valeria', 'Coordinacion', 'admin3@demo.cr', '8888-1003',
-         '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'administrador', 'activo');
+         '$2y$10$6a8hkL6VEv7NGQi/dHA.s.FNbwjTrbFR1E2ml3.r3XScCueyMmUXW', 'administrador', 'activo');
 
     SET i = 4;
     WHILE i <= 100 DO
@@ -310,7 +310,7 @@ BEGIN
             ),
             CONCAT('cliente', i, '@demo.cr'),
             CONCAT('8', LPAD( MOD(i * 7919, 10000000), 3, '0'), '-', LPAD(MOD(i * 3571, 10000), 4, '0')),
-            '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.',
+            '$2y$10$6a8hkL6VEv7NGQi/dHA.s.FNbwjTrbFR1E2ml3.r3XScCueyMmUXW',
             'cliente',
             IF(MOD(i, 23) = 0, 'inactivo', 'activo')
         );
