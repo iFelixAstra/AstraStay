@@ -1,0 +1,91 @@
+<h2 mat-dialog-title>{{ titulo }}</h2>
+
+<form [formRoot]="frmSalida">
+    <mat-dialog-content>
+
+        <section class="form-section">
+            <h3>Información de la salida</h3>
+            <p>Selecciona el tour y establece su capacidad.</p>
+
+            <div class="form-row">
+                <mat-form-field appearance="outline">
+                    <mat-label>Tour</mat-label>
+
+                    <select matNativeControl [formField]="frmSalida.id_tour">
+                        <option value="" disabled>Selecciona un tour</option>
+
+                        @for (tour of tours; track tour.id_tour) {
+                            <option [value]="tour.id_tour">
+                                {{ tour.nombre }}
+                            </option>
+                        }
+                    </select>
+
+                    @if (frmSalida.id_tour().touched() && frmSalida.id_tour().invalid()) {
+                        <mat-error>{{ frmSalida.id_tour().errors()[0].message }}</mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Cupo total</mat-label>
+
+                    <input
+                        matInput
+                        type="number"
+                        [formField]="frmSalida.cupo_total"
+                        placeholder="Ej. 15">
+
+                    @if (frmSalida.cupo_total().touched() && frmSalida.cupo_total().invalid()) {
+                        <mat-error>{{ frmSalida.cupo_total().errors()[0].message }}</mat-error>
+                    }
+                </mat-form-field>
+            </div>
+        </section>
+
+        <section class="form-section">
+            <h3>Programación</h3>
+            <p>Selecciona la fecha y hora de la experiencia.</p>
+
+            <div class="form-row">
+                <mat-form-field appearance="outline">
+                    <mat-label>Fecha y hora de inicio</mat-label>
+
+                    <input
+                        matInput
+                        type="datetime-local"
+                        step="60"
+                        [formField]="frmSalida.fecha_hora_inicio">
+
+                    @if (frmSalida.fecha_hora_inicio().touched() && frmSalida.fecha_hora_inicio().invalid()) {
+                        <mat-error>{{ frmSalida.fecha_hora_inicio().errors()[0].message }}</mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Fecha y hora de finalización</mat-label>
+
+                    <input
+                        matInput
+                        type="datetime-local"
+                        step="60"
+                        [formField]="frmSalida.fecha_hora_fin">
+
+                    @if (frmSalida.fecha_hora_fin().touched() && frmSalida.fecha_hora_fin().invalid()) {
+                        <mat-error>{{ frmSalida.fecha_hora_fin().errors()[0].message }}</mat-error>
+                    }
+                </mat-form-field>
+            </div>
+        </section>
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-button type="button" (click)="dialogRef.close()">
+            Cancelar
+        </button>
+
+        <button mat-flat-button color="primary" type="submit">
+            {{ isEditing ? 'Guardar cambios' : 'Registrar salida' }}
+        </button>
+    </mat-dialog-actions>
+</form>

@@ -1,0 +1,179 @@
+<form [formRoot]="frmReserva">
+
+    <h2 mat-dialog-title>{{ titulo }}</h2>
+
+    <mat-dialog-content>
+
+        <section class="form-section">
+            <h3>Información de la reserva</h3>
+
+            <p>
+                Selecciona una reserva de hospedaje para consultar
+                los tours disponibles durante la estancia.
+            </p>
+
+            @if (esAdministrador) {
+                <mat-form-field appearance="outline">
+                    <mat-label>Cliente</mat-label>
+
+                    <select
+                        matNativeControl
+                        [formField]="frmReserva.id_usuario"
+                        (change)="cambiarCliente()"
+                    >
+                        <option value="">Seleccionar cliente</option>
+
+                        @for (usuario of usuarios; track usuario.id_usuario) {
+                            <option [value]="usuario.id_usuario">
+                                {{ usuario.nombre }} {{ usuario.apellidos }}
+                                — {{ usuario.correo }}
+                            </option>
+                        }
+                    </select>
+
+                    @if (
+                        frmReserva.id_usuario().touched() &&
+                        frmReserva.id_usuario().invalid()
+                    ) {
+                        <mat-error>
+                            Selecciona un cliente.
+                        </mat-error>
+                    }
+                </mat-form-field>
+            }
+
+            <mat-form-field appearance="outline">
+                <mat-label>Reserva de hospedaje</mat-label>
+
+                <select
+                    matNativeControl
+                    [formField]="frmReserva.id_reserva_hospedaje"
+                    (change)="cambiarReservaHospedaje()"
+                >
+                    <option value="">Seleccionar reserva</option>
+
+                    @for (
+                        reserva of reservasHospedaje;
+                        track reserva.id_reserva_hospedaje
+                    ) {
+                        <option [value]="reserva.id_reserva_hospedaje">
+                            Reserva #{{ reserva.id_reserva_hospedaje }}
+                            ({{ reserva.fecha_entrada }} al
+                            {{ reserva.fecha_salida }})
+                        </option>
+                    }
+                </select>
+
+                @if (
+                    frmReserva.id_reserva_hospedaje().touched() &&
+                    frmReserva.id_reserva_hospedaje().invalid()
+                ) {
+                    <mat-error>
+                        Selecciona una reserva de hospedaje.
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            @if (buscandoSalidas) {
+                <p class="info-message">
+                    Consultando las salidas disponibles...
+                </p>
+            }
+
+            @if (errorSalidas) {
+                <p class="error-message">
+                    {{ errorSalidas }}
+                </p>
+            }
+
+            <mat-form-field appearance="outline">
+                <mat-label>Salida del tour</mat-label>
+
+                <select
+                    matNativeControl
+                    [formField]="frmReserva.id_salida"
+                >
+                    <option value="">Seleccionar salida</option>
+
+                    @for (salida of salidas; track salida.id_salida) {
+                        <option [value]="salida.id_salida">
+                            Tour #{{ salida.id_tour }}
+                            — {{ formatearFechaHora(salida.fecha_hora_inicio) }}
+                            ({{ salida.cupos_disponibles }} cupos)
+                        </option>
+                    }
+                </select>
+
+                @if (
+                    frmReserva.id_salida().touched() &&
+                    frmReserva.id_salida().invalid()
+                ) {
+                    <mat-error>
+                        Selecciona una salida disponible.
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            @if (
+                !buscandoSalidas &&
+                reservasHospedaje.length > 0 &&
+                objReserva().id_reserva_hospedaje &&
+                salidas.length === 0 &&
+                !errorSalidas
+            ) {
+                <p class="info-message">
+                    No hay salidas disponibles para esta reserva de hospedaje.
+                </p>
+            }
+
+        </section>
+
+        <section class="form-section">
+            <h3>Participantes</h3>
+
+            <p>
+                Indica cuántas personas asistirán al tour.
+            </p>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Cantidad de personas</mat-label>
+
+                <input
+                    matInput
+                    type="number"
+                    [formField]="frmReserva.cantidad_personas"
+                    placeholder="Ej. 2"
+                />
+
+                @if (
+                    frmReserva.cantidad_personas().touched() &&
+                    frmReserva.cantidad_personas().invalid()
+                ) {
+                    <mat-error>
+                        {{ obtenerErrorParticipantes() }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            @if (salidaSeleccionada) {
+                <p class="info-message">
+                    Cupos disponibles:
+                    <strong>{{ cuposDisponiblesSeleccionada }}</strong>
+                </p>
+            }
+
+        </section>
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-button type="button" mat-dialog-close>
+            Cancelar
+        </button>
+
+        <button mat-flat-button color="primary" type="submit">
+            {{ isEditing ? 'Guardar cambios' : 'Registrar reserva' }}
+        </button>
+    </mat-dialog-actions>
+
+</form>

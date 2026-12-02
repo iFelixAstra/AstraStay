@@ -1,0 +1,161 @@
+<h2 mat-dialog-title>{{ titulo }}</h2>
+
+<form [formRoot]="frmTour">
+    <mat-dialog-content>
+
+        <section class="form-section">
+            <h3>Información del tour</h3>
+            <p>Completa los datos generales de la experiencia turística.</p>
+
+            <div class="form-row">
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Hospedaje</mat-label>
+                    <select matNativeControl [formField]="frmTour.id_hospedaje">
+                        <option value="0">Selecciona un hospedaje</option>
+
+                        @for (hospedaje of hospedajes; track hospedaje.id_hospedaje) {
+                            <option [value]="hospedaje.id_hospedaje.toString()">
+                                {{ hospedaje.nombre }}
+                                {{ hospedaje.estado === 'inactivo' ? '(Inactivo)' : '' }}
+                            </option>
+                        }
+                    </select>
+
+                    @if (frmTour.id_hospedaje().touched() && frmTour.id_hospedaje().invalid()) {
+                        <mat-error>{{ frmTour.id_hospedaje().errors()[0].message }}</mat-error>
+                    }
+
+                    @if (cargandoHospedajes) {
+                        <mat-hint>Cargando hospedajes...</mat-hint>
+                    } @else if (hospedajes.length === 0) {
+                        <mat-hint>No hay hospedajes activos disponibles.</mat-hint>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Nombre del tour</mat-label>
+                    <input
+                        matInput
+                        [formField]="frmTour.nombre"
+                        placeholder="Ej. Caminata por la montaña"
+                    >
+
+                    @if (frmTour.nombre().touched() && frmTour.nombre().invalid()) {
+                        <mat-error>{{ frmTour.nombre().errors()[0].message }}</mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Ubicación</mat-label>
+                    <input
+                        matInput
+                        [formField]="frmTour.ubicacion"
+                        placeholder="Ej. Limón, Costa Rica"
+                    >
+
+                    @if (frmTour.ubicacion().touched() && frmTour.ubicacion().invalid()) {
+                        <mat-error>{{ frmTour.ubicacion().errors()[0].message }}</mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Duración en minutos</mat-label>
+                    <input
+                        matInput
+                        type="number"
+                        step="1"
+                        [formField]="frmTour.duracion_minutos"
+                    >
+                    <mat-hint>Ej. 180 minutos = 3 horas</mat-hint>
+
+                    @if (frmTour.duracion_minutos().touched() && frmTour.duracion_minutos().invalid()) {
+                        <mat-error>{{ frmTour.duracion_minutos().errors()[0].message }}</mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Edad mínima</mat-label>
+                    <input
+                        matInput
+                        type="number"
+                        step="1"
+                        [formField]="frmTour.edad_minima"
+                    >
+                    <mat-hint>Utiliza 0 si no existe restricción.</mat-hint>
+
+                    @if (frmTour.edad_minima().touched() && frmTour.edad_minima().invalid()) {
+                        <mat-error>{{ frmTour.edad_minima().errors()[0].message }}</mat-error>
+                    }
+                </mat-form-field>
+
+            </div>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Descripción</mat-label>
+                <textarea
+                    matInput
+                    rows="3"
+                    [formField]="frmTour.descripcion"
+                    placeholder="Describe las actividades y características del tour..."
+                ></textarea>
+
+                @if (frmTour.descripcion().touched() && frmTour.descripcion().invalid()) {
+                    <mat-error>{{ frmTour.descripcion().errors()[0].message }}</mat-error>
+                }
+            </mat-form-field>
+        </section>
+
+        <section class="form-section">
+            <h3>Tarifas y disponibilidad</h3>
+            <p>Configura el precio y el estado del tour.</p>
+
+            <div class="form-row">
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Precio por persona</mat-label>
+                    <span matTextPrefix>₡&nbsp;</span>
+                    <input
+                        matInput
+                        type="number"
+                        step="0.01"
+                        [formField]="frmTour.precio_persona"
+                    >
+
+                    @if (frmTour.precio_persona().touched() && frmTour.precio_persona().invalid()) {
+                        <mat-error>{{ frmTour.precio_persona().errors()[0].message }}</mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Estado</mat-label>
+                    <select matNativeControl [formField]="frmTour.estado">
+                        <option value="activo">Activo</option>
+                        <option value="inactivo">Inactivo</option>
+                    </select>
+
+                    @if (frmTour.estado().touched() && frmTour.estado().invalid()) {
+                        <mat-error>{{ frmTour.estado().errors()[0].message }}</mat-error>
+                    }
+                </mat-form-field>
+
+            </div>
+        </section>
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-button type="button" (click)="dialogRef.close()">
+            Cancelar
+        </button>
+
+        <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="cargandoHospedajes || hospedajes.length === 0"
+        >
+            {{ isEditing ? 'Guardar cambios' : 'Registrar tour' }}
+        </button>
+    </mat-dialog-actions>
+</form>

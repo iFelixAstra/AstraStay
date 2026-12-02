@@ -1,0 +1,165 @@
+
+:host {
+    display: block;
+    height: 100vh;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #fcf9fd;
+}
+
+/* HEADER */
+
+.header {
+    background: #ffffff;
+    color: #62506f;
+    border-bottom: 1px solid #eee5ef;
+    padding: 0 20px;
+    gap: 12px;
+    z-index: 2;
+}
+
+.menu-button {
+    color: #92739c;
+}
+
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #62506f;
+    text-decoration: none;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.brand-symbol {
+    color: #bd8bb8;
+    font-size: 1.6rem;
+}
+
+.header-spacer {
+    flex: 1;
+}
+
+/* CONTENEDOR */
+
+.main-container {
+    flex: 1;
+    min-height: 0;
+    background: #fcf9fd;
+}
+
+/* SIDENAV */
+
+.sidenav {
+    width: 245px;
+    background: #ffffff;
+    border-right: 1px solid #eee5ef;
+}
+
+.user-section {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 25px 18px;
+}
+
+.user-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #f3e8f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a982ae;
+}
+
+.user-name {
+    margin: 0;
+    color: #62506f;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.user-role {
+    color: #a397aa;
+    font-size: 0.72rem;
+}
+
+/* ENLACES */
+
+mat-nav-list {
+    padding: 12px;
+}
+
+mat-nav-list a {
+    color: #827889;
+    border-radius: 8px;
+    margin-bottom: 5px;
+}
+
+mat-nav-list a mat-icon {
+    color: #a982ae;
+}
+
+mat-nav-list a:hover {
+    background: #f9f2fa;
+}
+
+mat-nav-list a.active-link {
+    background: #f3e8f4;
+    color: #8d6996;
+    font-weight: 600;
+}
+
+mat-nav-list a.active-link mat-icon {
+    color: #a982ae;
+}
+
+/* CONTENIDO */
+
+.page-content {
+    padding: 25px;
+    background: #fcf9fd;
+}
+
+/* FOOTER */
+
+.footer {
+    min-height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border-top: 1px solid #eee5ef;
+    color: #a397aa;
+    font-size: 0.7rem;
+    padding: 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 700px) {
+
+    .sidenav {
+        width: 260px;
+    }
+
+    .page-content {
+        padding: 15px;
+    }
+
+    .header {
+        padding: 0 10px;
+    }
+
+}

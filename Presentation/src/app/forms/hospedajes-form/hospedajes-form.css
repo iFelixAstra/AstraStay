@@ -1,0 +1,76 @@
+:host {
+    display: block;
+}
+
+mat-dialog-content {
+    max-height: 70vh;
+    padding: 8px 24px 20px;
+    scrollbar-width: thin;
+    scrollbar-color: #d8c5e2 transparent;
+}
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 0;
+}
+
+.form-section h3 {
+    margin: 0;
+    color: #51436d;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.form-section p {
+    margin: 0 0 8px;
+    color: #898197;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+mat-form-field {
+    width: 100%;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+mat-divider {
+    border-color: #eee7f2;
+}
+
+mat-dialog-actions {
+    padding: 16px 24px;
+    gap: 10px;
+    border-top: 1px solid #f0eaf3;
+}
+
+mat-dialog-actions button {
+    min-height: 40px;
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    mat-dialog-content {
+        padding: 8px 16px 16px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    mat-dialog-actions {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+    }
+
+    mat-dialog-actions button {
+        flex: 1;
+    }
+}

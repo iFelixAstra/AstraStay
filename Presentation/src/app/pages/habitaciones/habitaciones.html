@@ -1,0 +1,195 @@
+<main class="habitaciones-page">
+
+    <section class="page-header">
+        <div>
+            <span class="eyebrow">
+                {{ esAdministrador ? 'ADMINISTRACIÓN' : 'HOSPEDAJES' }}
+            </span>
+
+            <h1>Habitaciones</h1>
+
+            <p>
+                {{ esAdministrador
+                ? 'Administra las habitaciones de tus establecimientos.'
+                : 'Consulta las habitaciones disponibles en nuestros hospedajes.' }}
+            </p>
+        </div>
+
+        @if (esAdministrador) {
+        <button class="primary-button" (click)="nuevaHabitacion()">
+            <span>＋</span>
+            Nueva habitación
+        </button>
+        }
+    </section>
+
+    <section class="content-card">
+
+        <div class="content-heading">
+            <div>
+                <h2>Listado de habitaciones</h2>
+                <p>{{ totalHabitaciones }} habitaciones encontradas.</p>
+            </div>
+        </div>
+
+        <div class="filters-container">
+
+            <div class="search-box">
+                <span>⌕</span>
+                <input type="text" placeholder="Número de habitación..." [value]="filtros.numero"
+                    (input)="actualizarFiltro('numero', $event)" (keyup.enter)="aplicarFiltros()">
+            </div>
+
+            <div class="search-box">
+                <span>⌕</span>
+                <input type="text" placeholder="Tipo de habitación..." [value]="filtros.tipo"
+                    (input)="actualizarFiltro('tipo', $event)" (keyup.enter)="aplicarFiltros()">
+            </div>
+
+            <select class="filter-select" [value]="filtros.id_hospedaje"
+                (change)="actualizarFiltro('id_hospedaje', $event)">
+
+                <option value="">Todos los hospedajes</option>
+
+                @for (hospedaje of hospedajes; track hospedaje.id_hospedaje) {
+                <option [value]="hospedaje.id_hospedaje">
+                    {{ hospedaje.nombre }}
+                </option>
+                }
+            </select>
+
+            @if (esAdministrador) {
+            <select class="filter-select" [value]="filtros.estado" (change)="actualizarFiltro('estado', $event)">
+
+                <option value="">Todos los estados</option>
+                <option value="disponible">Disponible</option>
+                <option value="mantenimiento">Mantenimiento</option>
+            </select>
+            }
+
+            <button class="primary-button" (click)="aplicarFiltros()" [disabled]="cargando">
+                Buscar
+            </button>
+
+            <button class="secondary-button" (click)="limpiarFiltros()" [disabled]="cargando">
+                Limpiar
+            </button>
+
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Habitación</th>
+                        <th>Hospedaje</th>
+                        <th>Tipo</th>
+                        <th>Capacidad</th>
+                        <th>Precio por noche</th>
+                        <th>Estado</th>
+
+                        @if (esAdministrador) {
+                        <th>Acciones</th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (cargando) {
+                    <tr>
+                        <td [attr.colspan]="esAdministrador ? 7 : 6" class="empty-state">
+                            Cargando habitaciones...
+                        </td>
+                    </tr>
+                    } @else {
+
+                    @for (habitacion of habitaciones; track habitacion.id_habitacion) {
+                    <tr>
+                        <td>
+                            <div class="room-name">
+                                <span class="room-icon">⌂</span>
+
+                                <div>
+                                    <strong>{{ habitacion.numero }}</strong>
+                                    <small>ID: {{ habitacion.id_habitacion }}</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ habitacion.hospedaje ?? 'Hospedaje #' + habitacion.id_hospedaje }}
+                        </td>
+
+                        <td>{{ habitacion.tipo }}</td>
+
+                        <td>{{ habitacion.capacidad }} personas</td>
+
+                        <td>
+                            {{ habitacion.precio_noche | currency:'CRC':'symbol':'1.0-0' }}
+                        </td>
+
+                        <td>
+                            <span class="status" [class.available]="habitacion.estado === 'disponible'"
+                                [class.maintenance]="habitacion.estado === 'mantenimiento'">
+                                {{ habitacion.estado }}
+                            </span>
+                        </td>
+
+                        @if (esAdministrador) {
+                        <td>
+                            <div class="actions">
+                                <button class="action-button edit" title="Editar habitación"
+                                    (click)="editarHabitacion(habitacion)">
+                                    ✎
+                                </button>
+
+                                <button class="action-button delete" title="Eliminar habitación"
+                                    (click)="eliminarHabitacion(habitacion)">
+                                    ×
+                                </button>
+                            </div>
+                        </td>
+                        }
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td [attr.colspan]="esAdministrador ? 7 : 6" class="empty-state">
+                            No se encontraron habitaciones.
+                        </td>
+                    </tr>
+                    }
+
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+
+            <span>
+                Mostrando {{ desde }} - {{ hasta }} de {{ totalHabitaciones }} habitaciones
+            </span>
+
+            <div class="pagination-actions">
+
+                <button class="secondary-button" (click)="cambiarPagina(-1)" [disabled]="!puedeRetroceder || cargando">
+                    Anterior
+                </button>
+
+                <span>
+                    Página {{ totalPaginas === 0 ? 0 : paginaActual + 1 }}
+                    de {{ totalPaginas }}
+                </span>
+
+                <button class="secondary-button" (click)="cambiarPagina(1)" [disabled]="!puedeAvanzar || cargando">
+                    Siguiente
+                </button>
+
+            </div>
+        </div>
+
+    </section>
+
+</main>

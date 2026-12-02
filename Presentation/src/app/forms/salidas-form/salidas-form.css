@@ -1,0 +1,75 @@
+
+:host {
+    display: block;
+}
+
+mat-dialog-content {
+    max-height: 70vh;
+    padding: 8px 24px 20px;
+}
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 0;
+}
+
+.form-section h3 {
+    margin: 0;
+    color: #51436d;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.form-section p {
+    margin: 0 0 8px;
+    color: #898197;
+    font-size: 13px;
+}
+
+mat-form-field {
+    width: 100%;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+mat-dialog-actions {
+    padding: 16px 24px;
+    gap: 10px;
+}
+
+mat-dialog-actions button {
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    mat-dialog-content {
+        padding: 8px 16px 16px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
+
+input[type="datetime-local"] {
+    display: block;
+    width: 100%;
+    min-height: 24px;
+    cursor: pointer;
+    color-scheme: light;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    display: block;
+    cursor: pointer;
+    opacity: 1;
+    width: 18px;
+    height: 18px;
+}

@@ -1,0 +1,231 @@
+<form [formRoot]="frmReserva">
+
+    <h2 mat-dialog-title>{{ titulo }}</h2>
+
+    <mat-dialog-content>
+
+        <section class="form-section">
+            <h3>Información de la reserva</h3>
+            <p>
+                Selecciona el cliente y el hospedaje donde desea alojarse.
+            </p>
+
+            @if (esAdministrador) {
+                <mat-form-field appearance="outline">
+                    <mat-label>Cliente</mat-label>
+
+                    <select matNativeControl [formField]="frmReserva.id_usuario">
+                        <option value="">Seleccionar cliente</option>
+
+                        @for (usuario of usuarios; track usuario.id_usuario) {
+                            <option [value]="usuario.id_usuario">
+                                {{ usuario.nombre }} {{ usuario.apellidos }}
+                            </option>
+                        }
+                    </select>
+
+                    @if (frmReserva.id_usuario().touched() && frmReserva.id_usuario().invalid()) {
+                        <mat-error>Selecciona un cliente.</mat-error>
+                    }
+                </mat-form-field>
+            }
+
+            <mat-form-field appearance="outline">
+                <mat-label>Hospedaje</mat-label>
+
+                <select
+                    matNativeControl
+                    [formField]="frmReserva.id_hospedaje"
+                    (change)="consultarHabitacionesDisponibles()"
+                >
+                    <option value="">Seleccionar hospedaje</option>
+
+                    @for (hospedaje of hospedajes; track hospedaje.id_hospedaje) {
+                        <option [value]="hospedaje.id_hospedaje">
+                            {{ hospedaje.nombre }}
+                        </option>
+                    }
+                </select>
+
+                @if (frmReserva.id_hospedaje().touched() && frmReserva.id_hospedaje().invalid()) {
+                    <mat-error>Selecciona un hospedaje.</mat-error>
+                }
+            </mat-form-field>
+        </section>
+
+        <section class="form-section">
+            <h3>Fechas y ocupación</h3>
+            <p>
+                Indica las fechas de estadía y la cantidad de personas.
+                Después consultaremos las habitaciones disponibles.
+            </p>
+
+            <div class="form-row">
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Fecha de entrada</mat-label>
+
+                    <input
+                        matInput
+                        type="date"
+                        [formField]="frmReserva.fecha_entrada"
+                        (change)="consultarHabitacionesDisponibles()"
+                    />
+
+                    @if (frmReserva.fecha_entrada().touched() && frmReserva.fecha_entrada().invalid()) {
+                        <mat-error>
+                            La fecha de entrada no es válida.
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Fecha de salida</mat-label>
+
+                    <input
+                        matInput
+                        type="date"
+                        [formField]="frmReserva.fecha_salida"
+                        (change)="consultarHabitacionesDisponibles()"
+                    />
+
+                    @if (frmReserva.fecha_salida().touched() && frmReserva.fecha_salida().invalid()) {
+                        <mat-error>
+                            La salida debe ser posterior a la entrada.
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+            </div>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Cantidad de personas</mat-label>
+
+                <input
+                    matInput
+                    type="number"
+                    [formField]="frmReserva.cantidad_personas"
+                    (change)="consultarHabitacionesDisponibles()"
+                    placeholder="Ej. 2"
+                />
+
+                @if (frmReserva.cantidad_personas().touched() && frmReserva.cantidad_personas().invalid()) {
+                    <mat-error>
+                        Ingresa una cantidad válida de personas.
+                    </mat-error>
+                }
+            </mat-form-field>
+        </section>
+
+        <section class="form-section">
+            <h3>Habitaciones disponibles</h3>
+
+            <p>
+                Solo se mostrarán habitaciones que estén disponibles,
+                tengan capacidad suficiente y no estén reservadas durante
+                las fechas seleccionadas.
+            </p>
+
+            @if (buscandoHabitaciones) {
+                <p>Consultando disponibilidad...</p>
+            }
+
+            @if (!buscandoHabitaciones && habitaciones.length > 0) {
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Habitación</mat-label>
+
+                    <select matNativeControl [formField]="frmReserva.id_habitacion">
+                        <option value="">Seleccionar habitación</option>
+
+                        @for (habitacion of habitaciones; track habitacion.id_habitacion) {
+                            <option [value]="habitacion.id_habitacion">
+                                Habitación {{ habitacion.numero }}
+                                - {{ habitacion.tipo }}
+                                - {{ habitacion.capacidad }} personas
+                                - ₡{{ habitacion.precio_noche }} por noche
+                            </option>
+                        }
+                    </select>
+
+                    @if (frmReserva.id_habitacion().touched() && frmReserva.id_habitacion().invalid()) {
+                        <mat-error>
+                            Selecciona una habitación.
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+            } @else if (!buscandoHabitaciones && errorDisponibilidad) {
+
+                <p class="availability-message">
+                    {{ errorDisponibilidad }}
+                </p>
+
+            } @else if (!buscandoHabitaciones) {
+
+                <p class="availability-message">
+                    Selecciona un hospedaje, fechas y cantidad de personas
+                    para consultar las habitaciones.
+                </p>
+
+            }
+
+            @if (objReserva().id_habitacion && obtenerPrecioTotal() > 0) {
+
+                <div class="price-summary">
+                    <p>
+                        Noches:
+                        <strong>
+                            {{ calcularNoches(
+                                objReserva().fecha_entrada,
+                                objReserva().fecha_salida
+                            ) }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Precio total:
+                        <strong>
+                            ₡{{ obtenerPrecioTotal().toLocaleString('es-CR') }}
+                        </strong>
+                    </p>
+                </div>
+
+            }
+        </section>
+
+        <section class="form-section">
+            <h3>Detalles adicionales</h3>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Observaciones</mat-label>
+
+                <textarea
+                    matInput
+                    rows="3"
+                    [formField]="frmReserva.observaciones"
+                    placeholder="Detalles adicionales de la reserva..."
+                ></textarea>
+            </mat-form-field>
+        </section>
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+
+        <button mat-button type="button" mat-dialog-close>
+            Cancelar
+        </button>
+
+        <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="buscandoHabitaciones || habitaciones.length === 0"
+        >
+            {{ isEditing ? 'Guardar cambios' : 'Registrar reserva' }}
+        </button>
+
+    </mat-dialog-actions>
+
+</form>

@@ -1,0 +1,198 @@
+<main class="hospedajes-page">
+
+    <section class="page-header">
+        <div>
+            <span class="eyebrow">
+                {{ esAdministrador ? 'ADMINISTRACIÓN' : 'ALOJAMIENTOS' }}
+            </span>
+
+            <h1>Hospedajes</h1>
+
+            <p>
+                {{ esAdministrador
+                ? 'Administra los establecimientos registrados en AstraStay.'
+                : 'Explora los hospedajes disponibles para tu próxima estadía.' }}
+            </p>
+        </div>
+
+        @if (esAdministrador) {
+        <button class="primary-button" (click)="nuevoHospedaje()">
+            <span>＋</span>
+            Nuevo hospedaje
+        </button>
+        }
+    </section>
+
+    <section class="content-card">
+
+        <div class="content-heading">
+            <div>
+                <h2>Establecimientos</h2>
+                <p>
+                    {{ esAdministrador
+                    ? 'Consulta y administra los hospedajes registrados.'
+                    : 'Consulta los hospedajes disponibles.' }}
+                </p>
+            </div>
+        </div>
+
+        <div class="filters">
+
+            <input type="text" placeholder="Nombre del hospedaje" [value]="filtros.nombre"
+                (input)="actualizarFiltro('nombre', $event)">
+
+            <input type="text" placeholder="Tipo de hospedaje" [value]="filtros.tipo"
+                (input)="actualizarFiltro('tipo', $event)">
+
+            <input type="text" placeholder="Provincia" [value]="filtros.provincia"
+                (input)="actualizarFiltro('provincia', $event)">
+
+            <input type="text" placeholder="Cantón" [value]="filtros.canton"
+                (input)="actualizarFiltro('canton', $event)">
+
+            @if (esAdministrador) {
+            <select [value]="filtros.estado" (change)="actualizarFiltro('estado', $event)">
+                <option value="">Todos los estados</option>
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+            </select>
+            }
+
+            <button class="primary-button" (click)="aplicarFiltros()">
+                Buscar
+            </button>
+
+            <button class="page-button" (click)="limpiarFiltros()">
+                Limpiar
+            </button>
+
+        </div>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Hospedaje</th>
+                        <th>Ubicación</th>
+                        <th>Tipo</th>
+                        <th>Capacidad</th>
+                        <th>Precio referencia</th>
+
+                        @if (esAdministrador) {
+                        <th>Estado</th>
+                        }
+
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (cargando) {
+                    <tr>
+                        <td [attr.colspan]="esAdministrador ? 7 : 6" class="empty-state">
+                            Cargando hospedajes...
+                        </td>
+                    </tr>
+                    } @else {
+
+                    @for (hospedaje of hospedajes; track hospedaje.id_hospedaje) {
+                    <tr>
+
+                        <td>
+                            <div class="lodging-name">
+                                <span class="lodging-icon">⌂</span>
+
+                                <div>
+                                    <strong>{{ hospedaje.nombre }}</strong>
+
+                                    @if (esAdministrador) {
+                                    <small>ID: {{ hospedaje.id_hospedaje }}</small>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ hospedaje.canton }}, {{ hospedaje.provincia }}
+                        </td>
+
+                        <td>{{ hospedaje.tipo }}</td>
+
+                        <td>
+                            {{ hospedaje.capacidad_maxima }} personas
+                        </td>
+
+                        <td>
+                            {{ hospedaje.precio_referencia | currency:'CRC':'symbol':'1.0-0' }}
+                        </td>
+
+                        @if (esAdministrador) {
+                        <td>
+                            <span class="status" [class.active]="hospedaje.estado?.toLowerCase() === 'activo'"
+                                [class.inactive]="hospedaje.estado?.toLowerCase() !== 'activo'">
+                                {{ hospedaje.estado?.toLowerCase() === 'activo' ? 'Activo' : 'Inactivo' }}
+                            </span>
+                        </td>
+                        }
+
+                        <td>
+                            @if (esAdministrador) {
+                            <div class="actions">
+                                <button class="action-button edit" title="Editar hospedaje"
+                                    (click)="editarHospedaje(hospedaje)">
+                                    ✎
+                                </button>
+
+                                <button class="action-button delete" title="Eliminar hospedaje"
+                                    (click)="eliminarHospedaje(hospedaje)">
+                                    ×
+                                </button>
+                            </div>
+                            } @else {
+                            <div class="actions">
+                                <button class="page-button" (click)="seleccionarHospedaje(hospedaje)">
+                                    {{ ultimoHospedajeId === hospedaje.id_hospedaje
+                                    ? 'Guardado'
+                                    : 'Guardar selección' }}
+                                </button>
+                            </div>
+                            }
+                        </td>
+
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td [attr.colspan]="esAdministrador ? 7 : 6" class="empty-state">
+                            No hay hospedajes disponibles.
+                        </td>
+                    </tr>
+                    }
+
+                    }
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="pagination">
+            <span>
+                Mostrando {{ hospedajes.length }} de {{ totalHospedajes }} hospedajes
+            </span>
+
+            <div class="pagination-actions">
+                <button class="page-button" [disabled]="!puedeRetroceder || cargando" (click)="cambiarPagina(-1)">
+                    ←
+                </button>
+
+                <button class="page-button" [disabled]="!puedeAvanzar || cargando" (click)="cambiarPagina(1)">
+                    →
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+</main>

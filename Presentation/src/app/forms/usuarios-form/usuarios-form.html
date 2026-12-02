@@ -1,0 +1,170 @@
+
+<h2 mat-dialog-title>
+    {{ titulo }}
+</h2>
+
+<form [formRoot]="frmUsuario">
+
+    <mat-dialog-content>
+
+        <!-- INFORMACIÓN PERSONAL -->
+        <div class="form-section">
+            <h3>Información personal</h3>
+            <p>Datos de identificación del usuario.</p>
+
+            <div class="form-row">
+                <mat-form-field appearance="outline">
+                    <mat-label>Nombre</mat-label>
+                    <input matInput [formField]="frmUsuario.nombre">
+
+                    @if (frmUsuario.nombre().touched() && frmUsuario.nombre().invalid()) {
+                        @for (error of frmUsuario.nombre().errors(); track $index) {
+                            <mat-error>{{ error.message }}</mat-error>
+                        }
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Apellidos</mat-label>
+                    <input matInput [formField]="frmUsuario.apellidos">
+
+                    @if (frmUsuario.apellidos().touched() && frmUsuario.apellidos().invalid()) {
+                        @for (error of frmUsuario.apellidos().errors(); track $index) {
+                            <mat-error>{{ error.message }}</mat-error>
+                        }
+                    }
+                </mat-form-field>
+            </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <!-- CONTACTO -->
+        <div class="form-section">
+            <h3>Información de contacto</h3>
+            <p>Medios de contacto asociados a la cuenta.</p>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Correo electrónico</mat-label>
+                <input
+                    matInput
+                    type="email"
+                    placeholder="correo@ejemplo.com"
+                    [formField]="frmUsuario.correo">
+
+                @if (frmUsuario.correo().touched() && frmUsuario.correo().invalid()) {
+                    @for (error of frmUsuario.correo().errors(); track $index) {
+                        <mat-error>{{ error.message }}</mat-error>
+                    }
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Teléfono</mat-label>
+                <input
+                    matInput
+                    placeholder="8888-8888"
+                    [formField]="frmUsuario.telefono">
+
+                <mat-hint>Campo opcional</mat-hint>
+
+                @if (frmUsuario.telefono().touched() && frmUsuario.telefono().invalid()) {
+                    @for (error of frmUsuario.telefono().errors(); track $index) {
+                        <mat-error>{{ error.message }}</mat-error>
+                    }
+                }
+            </mat-form-field>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <!-- CONTRASEÑA -->
+        <div class="form-section">
+            <h3>Seguridad de la cuenta</h3>
+
+            <p>
+                {{ isEditing
+                    ? 'Deja la contraseña vacía si no deseas modificarla.'
+                    : 'Establece una contraseña para la nueva cuenta.' }}
+            </p>
+
+            <mat-form-field appearance="outline">
+                <mat-label>
+                    {{ isEditing ? 'Nueva contraseña (opcional)' : 'Contraseña' }}
+                </mat-label>
+
+                <input
+                    matInput
+                    type="password"
+                    autocomplete="new-password"
+                    [formField]="frmUsuario.password">
+
+                @if (frmUsuario.password().touched() && frmUsuario.password().invalid()) {
+                    @for (error of frmUsuario.password().errors(); track $index) {
+                        <mat-error>{{ error.message }}</mat-error>
+                    }
+                }
+            </mat-form-field>
+        </div>
+
+        @if (isEditing) {
+            <mat-divider></mat-divider>
+
+            <!-- PERMISOS -->
+            <div class="form-section">
+                <h3>Permisos y estado</h3>
+                <p>Define el tipo de acceso y la disponibilidad de la cuenta.</p>
+
+                <div class="form-row">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Rol del usuario</mat-label>
+
+                        <select matNativeControl [formField]="frmUsuario.rol">
+                            <option value="cliente">Cliente</option>
+                            <option value="administrador">Administrador</option>
+                        </select>
+
+                        @if (frmUsuario.rol().touched() && frmUsuario.rol().invalid()) {
+                            @for (error of frmUsuario.rol().errors(); track $index) {
+                                <mat-error>{{ error.message }}</mat-error>
+                            }
+                        }
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                        <mat-label>Estado de la cuenta</mat-label>
+
+                        <select matNativeControl [formField]="frmUsuario.estado">
+                            <option value="activo">Activo</option>
+                            <option value="inactivo">Inactivo</option>
+                        </select>
+
+                        @if (frmUsuario.estado().touched() && frmUsuario.estado().invalid()) {
+                            @for (error of frmUsuario.estado().errors(); track $index) {
+                                <mat-error>{{ error.message }}</mat-error>
+                            }
+                        }
+                    </mat-form-field>
+                </div>
+            </div>
+        }
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button
+            mat-button
+            mat-dialog-close
+            type="button">
+            Cancelar
+        </button>
+
+        <button
+            mat-raised-button
+            color="primary"
+            type="submit">
+            {{ isEditing ? 'Guardar cambios' : 'Registrar usuario' }}
+        </button>
+    </mat-dialog-actions>
+
+</form>

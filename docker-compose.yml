@@ -1,0 +1,121 @@
+services:
+
+  db:
+    image: mysql:9.7
+    container_name: reservas_base_datos
+
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_DATABASE: reservas_turismo
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - ./db_dump:/docker-entrypoint-initdb.d
+      - ./mysql:/var/lib/mysql
+
+    secrets:
+      - db_password
+
+  webdatos:
+    container_name: reservas_web_datos
+
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_NAME: reservas_turismo
+      DB_PASSWORD_FILE: /run/secrets/db_password
+      INTERNAL_KEY: ${INTERNAL_KEY}
+
+    secrets:
+      - db_password
+
+    volumes:
+      - ./Data/public:/var/www/html/public
+      - ./Data/src:/var/www/html/src
+
+    build:
+      context: .
+      dockerfile: ./Data/Dockerfile
+
+    depends_on:
+      - db
+  
+  cron:
+    container_name: reservas_cron
+
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_NAME: reservas_turismo
+      DB_PASSWORD_FILE: /run/secrets/db_password
+
+    secrets:
+      - db_password
+
+    build:
+      context: .
+      dockerfile: ./Data/Dockerfile
+
+    depends_on:
+      - db
+
+    restart: unless-stopped
+
+    command: >
+      sh -c "
+        printf '* * * * * www-data cd /var/www/html && php /var/www/html/scripts/finalizar_reservas.php >> /var/log/finalizaciones.log 2>&1\n'
+        > /etc/cron.d/finalizar-reservas &&
+        chmod 0644 /etc/cron.d/finalizar-reservas &&
+        touch /var/log/finalizaciones.log &&
+        chown www-data:www-data /var/log/finalizaciones.log &&
+        cron -f
+      "
+
+  webnegocio:
+    container_name: reservas_web_negocio
+
+    environment:
+      API_DATA: http://webdatos/api
+      KEY: ${KEY}
+      INTERNAL_KEY: ${INTERNAL_KEY}
+      API_TIMEOUT: 5
+      JWT_TTL: 3600
+      CORS_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:4300,http://localhost,https://localhost,capacitor://localhost
+
+    volumes:
+      - ./Business/public:/var/www/html/public
+      - ./Business/src:/var/www/html/src
+
+    build:
+      context: .
+      dockerfile: ./Business/Dockerfile
+
+    ports:
+      - "9090:80"
+
+    depends_on:
+      - webdatos
+
+
+
+  webpresentacion:
+    container_name: reservas_web_presentacion
+
+    build:
+      context: ./Presentation
+      dockerfile: Dockerfile
+
+    ports:
+      - "4200:80"
+
+    depends_on:
+      - webnegocio
+
+  
+secrets:
+  db_password:
+    file: ./db_password.txt

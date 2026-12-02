@@ -1,0 +1,184 @@
+<main class="tours-page">
+
+    <section class="page-header">
+        <div>
+            <span class="eyebrow">EXPERIENCIAS</span>
+            <h1>Tours</h1>
+            <p>Consulta las experiencias y actividades turísticas disponibles.</p>
+        </div>
+
+        @if (esAdministrador) {
+        <button class="primary-button" (click)="nuevoTour()">
+            <span>＋</span>
+            Nuevo tour
+        </button>
+        }
+    </section>
+
+    <section class="content-card">
+
+        <div class="content-heading">
+            <div>
+                <h2>Experiencias disponibles</h2>
+                <p>
+                    @if (esAdministrador) {
+                    Consulta y administra los tours registrados.
+                    } @else {
+                    Explora las experiencias turísticas disponibles.
+                    }
+                </p>
+            </div>
+        </div>
+
+        <div class="filters-container">
+
+            <div class="search-box">
+                <span>⌕</span>
+                <input type="text" placeholder="Buscar por nombre..." [value]="filtros.nombre"
+                    (input)="actualizarFiltro('nombre', $event)">
+            </div>
+
+            <div class="search-box">
+                <input type="text" placeholder="Buscar por ubicación..." [value]="filtros.ubicacion"
+                    (input)="actualizarFiltro('ubicacion', $event)">
+            </div>
+
+            <select [value]="filtros.id_hospedaje" (change)="actualizarFiltro('id_hospedaje', $event)">
+                <option value="">Todos los hospedajes</option>
+
+                @for (hospedaje of hospedajes; track hospedaje.id_hospedaje) {
+                <option [value]="hospedaje.id_hospedaje">
+                    {{ hospedaje.nombre }}
+                </option>
+                }
+            </select>
+
+            @if (esAdministrador) {
+            <select [value]="filtros.estado" (change)="actualizarFiltro('estado', $event)">
+                <option value="">Todos los estados</option>
+                <option value="activo">Activo</option>
+                <option value="inactivo">Inactivo</option>
+            </select>
+            }
+
+            <button class="primary-button" (click)="aplicarFiltros()" [disabled]="cargando">
+                Buscar
+            </button>
+
+            <button class="secondary-button" (click)="limpiarFiltros()" [disabled]="cargando">
+                Limpiar
+            </button>
+
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tour</th>
+                        <th>Hospedaje</th>
+                        <th>Ubicación</th>
+                        <th>Duración</th>
+                        <th>Edad mínima</th>
+                        <th>Precio por persona</th>
+
+                        @if (esAdministrador) {
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (cargando) {
+                    <tr>
+                        <td [attr.colspan]="esAdministrador ? 8 : 6" class="empty-state">
+                            Cargando tours...
+                        </td>
+                    </tr>
+                    } @else {
+                    @for (tour of tours; track tour.id_tour) {
+                    <tr>
+                        <td>
+                            <div class="tour-name">
+                                <span class="tour-icon">✧</span>
+                                <div>
+                                    <strong>{{ tour.nombre }}</strong>
+                                    <small>ID: {{ tour.id_tour }}</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>
+                            {{ tour.hospedaje ?? 'Hospedaje #' + tour.id_hospedaje }}
+                        </td>
+
+                        <td>{{ tour.ubicacion }}</td>
+
+                        <td>
+                            {{ formatoDuracion(tour.duracion_minutos) }}
+                        </td>
+
+                        <td>{{ tour.edad_minima }} años</td>
+
+                        <td>
+                            {{ tour.precio_persona | currency:'CRC':'symbol':'1.0-0' }}
+                        </td>
+
+                        @if (esAdministrador) {
+                        <td>
+                            <span class="status" [class.active]="tour.estado === 'activo'"
+                                [class.inactive]="tour.estado !== 'activo'">
+                                {{ tour.estado }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="actions">
+                                <button class="action-button edit" title="Editar tour" (click)="editarTour(tour)">
+                                    ✎
+                                </button>
+
+                                <button class="action-button delete" title="Eliminar tour" (click)="eliminarTour(tour)">
+                                    ×
+                                </button>
+                            </div>
+                        </td>
+                        }
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td [attr.colspan]="esAdministrador ? 8 : 6" class="empty-state">
+                            No se encontraron tours.
+                        </td>
+                    </tr>
+                    }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <span>
+                Mostrando {{ desde }} - {{ hasta }} de {{ totalTours }} tours
+            </span>
+
+            <div class="pagination-actions">
+                <button class="secondary-button" (click)="cambiarPagina(-1)" [disabled]="!puedeRetroceder || cargando">
+                    Anterior
+                </button>
+
+                <span>
+                    Página {{ totalPaginas === 0 ? 0 : paginaActual + 1 }}
+                    de {{ totalPaginas }}
+                </span>
+
+                <button class="secondary-button" (click)="cambiarPagina(1)" [disabled]="!puedeAvanzar || cargando">
+                    Siguiente
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+</main>

@@ -1,0 +1,192 @@
+<h2 mat-dialog-title>
+    {{ titulo }}
+</h2>
+
+<form [formRoot]="frmHospedaje">
+
+    <mat-dialog-content>
+
+        <div class="form-section">
+            <h3>Información general</h3>
+            <p>Datos principales del establecimiento.</p>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Nombre del hospedaje</mat-label>
+                <input matInput [formField]="frmHospedaje.nombre">
+
+                @if (frmHospedaje.nombre().touched() && frmHospedaje.nombre().invalid()) {
+                @for (error of frmHospedaje.nombre().errors(); track $index) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Tipo de hospedaje</mat-label>
+                <input matInput placeholder="Ej. Hotel, cabaña, hostal..." [formField]="frmHospedaje.tipo">
+
+                @if (frmHospedaje.tipo().touched() && frmHospedaje.tipo().invalid()) {
+                @for (error of frmHospedaje.tipo().errors(); track $index) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Descripción</mat-label>
+                <textarea matInput rows="3" [formField]="frmHospedaje.descripcion"></textarea>
+
+                @if (frmHospedaje.descripcion().touched() && frmHospedaje.descripcion().invalid()) {
+                @for (error of frmHospedaje.descripcion().errors(); track $index) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="form-section">
+            <h3>Ubicación</h3>
+            <p>Información geográfica del establecimiento.</p>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Dirección</mat-label>
+                <textarea matInput rows="2" [formField]="frmHospedaje.direccion"></textarea>
+
+                @if (frmHospedaje.direccion().touched() && frmHospedaje.direccion().invalid()) {
+                @for (error of frmHospedaje.direccion().errors(); track $index) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+
+            <div class="form-row">
+                <mat-form-field appearance="outline">
+                    <mat-label>Provincia</mat-label>
+                    <input matInput [formField]="frmHospedaje.provincia">
+
+                    @if (frmHospedaje.provincia().touched() && frmHospedaje.provincia().invalid()) {
+                    @for (error of frmHospedaje.provincia().errors(); track $index) {
+                    <mat-error>{{ error.message }}</mat-error>
+                    }
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Cantón (opcional)</mat-label>
+                    <input matInput [formField]="frmHospedaje.canton">
+
+                    @if (frmHospedaje.canton().touched() && frmHospedaje.canton().invalid()) {
+                    @for (error of frmHospedaje.canton().errors(); track $index) {
+                    <mat-error>{{ error.message }}</mat-error>
+                    }
+                    }
+                </mat-form-field>
+            </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="form-section">
+            <h3>Capacidad y precio</h3>
+            <p>Define la capacidad y el precio de referencia.</p>
+
+            <div class="form-row">
+                <mat-form-field appearance="outline">
+                    <mat-label>Capacidad máxima</mat-label>
+                    <input matInput type="number" [formField]="frmHospedaje.capacidad_maxima">
+
+                    <mat-hint>Personas</mat-hint>
+
+                    @if (frmHospedaje.capacidad_maxima().touched() && frmHospedaje.capacidad_maxima().invalid()) {
+                    @for (error of frmHospedaje.capacidad_maxima().errors(); track $index) {
+                    <mat-error>{{ error.message }}</mat-error>
+                    }
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Precio de referencia (opcional)</mat-label>
+                    <input matInput type="number" step="0.01" [formField]="frmHospedaje.precio_referencia">
+
+                    <span matTextPrefix>₡&nbsp;</span>
+                    <mat-hint>Precio orientativo del establecimiento, no de una habitación.</mat-hint>
+
+                    @if (frmHospedaje.precio_referencia().touched() && frmHospedaje.precio_referencia().invalid()) {
+                    @for (error of frmHospedaje.precio_referencia().errors(); track $index) {
+                    <mat-error>{{ error.message }}</mat-error>
+                    }
+                    }
+                </mat-form-field>
+            </div>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="form-section">
+            <h3>Información de contacto</h3>
+            <p>Medios de contacto del establecimiento.</p>
+
+            <div class="form-row">
+                <mat-form-field appearance="outline">
+                    <mat-label>Teléfono</mat-label>
+                    <input matInput placeholder="8888-8888" [formField]="frmHospedaje.telefono">
+
+                    @if (frmHospedaje.telefono().touched() && frmHospedaje.telefono().invalid()) {
+                    @for (error of frmHospedaje.telefono().errors(); track $index) {
+                    <mat-error>{{ error.message }}</mat-error>
+                    }
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Correo electrónico</mat-label>
+                    <input matInput type="email" placeholder="correo@ejemplo.com" [formField]="frmHospedaje.correo">
+
+                    @if (frmHospedaje.correo().touched() && frmHospedaje.correo().invalid()) {
+                    @for (error of frmHospedaje.correo().errors(); track $index) {
+                    <mat-error>{{ error.message }}</mat-error>
+                    }
+                    }
+                </mat-form-field>
+            </div>
+        </div>
+
+        @if (isEditing) {
+        <mat-divider></mat-divider>
+
+        <div class="form-section">
+            <h3>Estado del hospedaje</h3>
+            <p>Controla si el establecimiento aparece disponible para los clientes.</p>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Estado</mat-label>
+
+                <select matNativeControl [formField]="frmHospedaje.estado">
+                    <option value="activo">Activo</option>
+                    <option value="inactivo">Inactivo</option>
+                </select>
+
+                @if (frmHospedaje.estado().touched() && frmHospedaje.estado().invalid()) {
+                @for (error of frmHospedaje.estado().errors(); track $index) {
+                <mat-error>{{ error.message }}</mat-error>
+                }
+                }
+            </mat-form-field>
+        </div>
+        }
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-button mat-dialog-close type="button">
+            Cancelar
+        </button>
+
+        <button mat-raised-button color="primary" type="submit">
+            {{ isEditing ? 'Guardar cambios' : 'Registrar hospedaje' }}
+        </button>
+    </mat-dialog-actions>
+
+</form>

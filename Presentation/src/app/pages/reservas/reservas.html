@@ -1,0 +1,435 @@
+<main class="reservas-page">
+
+    <section class="page-header">
+        <div>
+            <span class="eyebrow">GESTIÓN</span>
+            <h1>Reservas</h1>
+            <p>Administra las reservas de hospedajes y experiencias turísticas.</p>
+        </div>
+
+        <button class="primary-button" (click)="nuevaReserva()">
+            <span>＋</span>
+            Nueva reserva
+        </button>
+    </section>
+
+    <section class="tabs-container">
+        <button class="tab-button" [class.active]="tabActual === 'hospedaje'" (click)="cambiarTab('hospedaje')">
+            <span>⌂</span>
+            Reservas de hospedaje
+        </button>
+
+        <button class="tab-button" [class.active]="tabActual === 'tours'" (click)="cambiarTab('tours')">
+            <span>◈</span>
+            Reservas de tours
+        </button>
+    </section>
+
+    @if (tabActual === 'hospedaje') {
+
+    <section class="content-card">
+
+        <div class="content-heading">
+            <div>
+                <h2>Reservas de hospedaje</h2>
+                <p>Consulta las estancias registradas en los hospedajes.</p>
+            </div>
+        </div>
+
+        <div class="filters-container">
+
+            @if (esAdministrador) {
+            <div class="filter-field">
+                <label>Usuario</label>
+                <input type="number" placeholder="ID del usuario"
+                    (input)="actualizarFiltroHospedaje('id_usuario', $event)">
+            </div>
+            }
+
+            <div class="filter-field">
+                <label>Habitación</label>
+                <input type="number" placeholder="ID de habitación"
+                    (input)="actualizarFiltroHospedaje('id_habitacion', $event)">
+            </div>
+
+            <div class="filter-field">
+                <label>Estado</label>
+                <select (change)="actualizarFiltroHospedaje('estado', $event)">
+                    <option value="">Todos los estados</option>
+                    <option value="confirmada">Confirmada</option>
+                    <option value="cancelada">Cancelada</option>
+                    <option value="finalizada">Finalizada</option>
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label>Fecha de entrada</label>
+                <input type="date" (change)="actualizarFiltroHospedaje('fecha_entrada', $event)">
+            </div>
+
+            <div class="filter-field">
+                <label>Fecha de salida</label>
+                <input type="date" (change)="actualizarFiltroHospedaje('fecha_salida', $event)">
+            </div>
+
+            <div class="filter-actions">
+                <button class="primary-button" (click)="aplicarFiltrosHospedaje()">
+                    Buscar
+                </button>
+
+                <button class="secondary-button" (click)="limpiarFiltrosHospedaje()">
+                    Limpiar
+                </button>
+            </div>
+
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reserva</th>
+                        @if (esAdministrador) {
+                        <th>Usuario</th>
+                        }
+                        <th>Hospedaje</th>
+                        <th>Habitación</th>
+                        <th>Entrada</th>
+                        <th>Salida</th>
+                        <th>Personas</th>
+                        <th>Precio total</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (cargando) {
+                    <tr>
+                        <td [attr.colspan]="esAdministrador ? 10 : 9" class="empty-state">
+                            Cargando reservas...
+                        </td>
+                    </tr>
+                    } @else {
+
+                    @for (reserva of reservasHospedaje; track reserva.id_reserva_hospedaje) {
+                    <tr>
+                        <td>
+                            <div class="reservation-name">
+                                <span class="reservation-icon">⌂</span>
+                                <div>
+                                    <strong>#{{ reserva.id_reserva_hospedaje }}</strong>
+                                    <small>Reserva de hospedaje</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        @if (esAdministrador) {
+                        <td>
+                            {{ reserva.nombre_usuario }} {{ reserva.apellidos_usuario }}
+                            <small>Usuario #{{ reserva.id_usuario }}</small>
+                        </td>
+                        }
+
+                        <td>
+                            <strong>{{ reserva.nombre_hospedaje }}</strong>
+                        </td>
+
+                        <td>
+                            <div>
+                                <strong>Habitación {{ reserva.numero_habitacion }}</strong>
+                                <small>{{ reserva.tipo_habitacion }}</small>
+                            </div>
+                        </td>
+
+                        <td>{{ reserva.fecha_entrada | date:'dd/MM/yyyy' }}</td>
+                        <td>{{ reserva.fecha_salida | date:'dd/MM/yyyy' }}</td>
+                        <td>{{ reserva.cantidad_personas }}</td>
+
+                        <td class="price">
+                            {{ reserva.precio_total | currency:'CRC':'symbol':'1.0-0' }}
+                        </td>
+
+                        <td>
+                            <span class="status" [class.confirmed]="reserva.estado === 'confirmada'"
+                                [class.finished]="reserva.estado === 'finalizada'"
+                                [class.cancelled]="reserva.estado === 'cancelada'">
+                                {{ reserva.estado }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="actions">
+
+                                @if (esAdministrador && reserva.estado === 'confirmada') {
+                                <button class="action-button edit" title="Editar reserva"
+                                    (click)="editarReserva(reserva)">
+                                    ✎
+                                </button>
+                                }
+
+                                @if (reserva.estado === 'confirmada') {
+                                <button class="action-button delete" title="Cancelar reserva"
+                                    (click)="cancelarReserva(reserva)">
+                                    ×
+                                </button>
+                                }
+
+                                @if (esAdministrador && reserva.estado === 'cancelada') {
+                                <button class="action-button delete" title="Eliminar reserva"
+                                    (click)="eliminarReserva(reserva)">
+                                    ×
+                                </button>
+                                }
+
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td [attr.colspan]="esAdministrador ? 10 : 9" class="empty-state">
+                            No se encontraron reservas de hospedaje.
+                        </td>
+                    </tr>
+                    }
+
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <span>
+                Total: {{ totalHospedaje }} reservas
+            </span>
+
+            <div class="pagination-controls">
+                <button class="secondary-button" [disabled]="!puedeRetrocederHospedaje"
+                    (click)="cambiarPaginaHospedaje(-1)">
+                    Anterior
+                </button>
+
+                <span>
+                    Página {{ paginaHospedaje + 1 }} de
+                    {{ Math.max(1, Math.ceil(totalHospedaje / limite)) }}
+                </span>
+
+                <button class="secondary-button" [disabled]="!puedeAvanzarHospedaje"
+                    (click)="cambiarPaginaHospedaje(1)">
+                    Siguiente
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+    } @else {
+
+    <section class="content-card">
+
+        <div class="content-heading">
+            <div>
+                <h2>Reservas de tours</h2>
+                <p>Consulta las experiencias asociadas a cada estancia.</p>
+            </div>
+        </div>
+
+        <div class="filters-container">
+
+            @if (esAdministrador) {
+            <div class="filter-field">
+                <label>Usuario</label>
+                <input type="number" placeholder="ID del usuario"
+                    (input)="actualizarFiltroTour('id_usuario', $event)">
+            </div>
+            }
+
+            <div class="filter-field">
+                <label>Reserva de hospedaje</label>
+                <input type="number" placeholder="ID de reserva"
+                    (input)="actualizarFiltroTour('id_reserva_hospedaje', $event)">
+            </div>
+
+            <div class="filter-field">
+                <label>Salida</label>
+                <input type="number" placeholder="ID de salida"
+                    (input)="actualizarFiltroTour('id_salida', $event)">
+            </div>
+
+            <div class="filter-field">
+                <label>Estado</label>
+                <select (change)="actualizarFiltroTour('estado', $event)">
+                    <option value="">Todos los estados</option>
+                    <option value="reservada">Reservada</option>
+                    <option value="cancelada">Cancelada</option>
+                    <option value="completada">Completada</option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                <button class="primary-button" (click)="aplicarFiltrosTour()">
+                    Buscar
+                </button>
+
+                <button class="secondary-button" (click)="limpiarFiltrosTour()">
+                    Limpiar
+                </button>
+            </div>
+
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Reserva</th>
+                        @if (esAdministrador) {
+                        <th>Usuario</th>
+                        }
+                        <th>Hospedaje</th>
+                        <th>Tour</th>
+                        <th>Fecha y horario</th>
+                        <th>Personas</th>
+                        <th>Precio total</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (cargando) {
+                    <tr>
+                        <td [attr.colspan]="esAdministrador ? 9 : 8" class="empty-state">
+                            Cargando reservas...
+                        </td>
+                    </tr>
+                    } @else {
+
+                    @for (reserva of reservasTour; track reserva.id_reserva_tour) {
+                    <tr>
+                        <td>
+                            <div class="reservation-name">
+                                <span class="reservation-icon">◈</span>
+                                <div>
+                                    <strong>#{{ reserva.id_reserva_tour }}</strong>
+                                    <small>Reserva de tour</small>
+                                </div>
+                            </div>
+                        </td>
+
+                        @if (esAdministrador) {
+                        <td>
+                            {{ reserva.nombre_usuario }} {{ reserva.apellidos_usuario }}
+                            <small>Usuario #{{ reserva.id_usuario }}</small>
+                        </td>
+                        }
+
+                        <td>
+                            <strong>{{ reserva.nombre_hospedaje }}</strong>
+                            <small>Hospedaje #{{ reserva.id_hospedaje }}</small>
+                        </td>
+
+                        <td>
+                            <div>
+                                <strong>{{ reserva.nombre_tour }}</strong>
+                                <small>{{ reserva.ubicacion_tour }}</small>
+                            </div>
+                        </td>
+
+                        <td>
+                            <div>
+                                <strong>{{ reserva.fecha_hora_inicio | date:'dd/MM/yyyy' }}</strong>
+                                <small>
+                                    {{ reserva.fecha_hora_inicio | date:'shortTime' }}
+                                    -
+                                    {{ reserva.fecha_hora_fin | date:'shortTime' }}
+                                </small>
+                            </div>
+                        </td>
+
+                        <td>{{ reserva.cantidad_personas }}</td>
+
+                        <td class="price">
+                            {{ reserva.precio_total | currency:'CRC':'symbol':'1.0-0' }}
+                        </td>
+
+                        <td>
+                            <span class="status" [class.confirmed]="reserva.estado === 'reservada'"
+                                [class.finished]="reserva.estado === 'completada'"
+                                [class.cancelled]="reserva.estado === 'cancelada'">
+                                {{ reserva.estado }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <div class="actions">
+
+                                @if (esAdministrador && reserva.estado === 'reservada') {
+                                <button class="action-button edit" title="Editar reserva"
+                                    (click)="editarReserva(reserva)">
+                                    ✎
+                                </button>
+                                }
+
+                                @if (reserva.estado === 'reservada') {
+                                <button class="action-button delete" title="Cancelar reserva"
+                                    (click)="cancelarReserva(reserva)">
+                                    ×
+                                </button>
+                                }
+
+                                @if (esAdministrador && reserva.estado === 'cancelada') {
+                                <button class="action-button delete" title="Eliminar reserva"
+                                    (click)="eliminarReserva(reserva)">
+                                    ×
+                                </button>
+                                }
+
+                            </div>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td [attr.colspan]="esAdministrador ? 9 : 8" class="empty-state">
+                            No se encontraron reservas de tours.
+                        </td>
+                    </tr>
+                    }
+
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <span>
+                Total: {{ totalTours }} reservas
+            </span>
+
+            <div class="pagination-controls">
+                <button class="secondary-button" [disabled]="!puedeRetrocederTours"
+                    (click)="cambiarPaginaTours(-1)">
+                    Anterior
+                </button>
+
+                <span>
+                    Página {{ paginaTours + 1 }} de
+                    {{ Math.max(1, Math.ceil(totalTours / limite)) }}
+                </span>
+
+                <button class="secondary-button" [disabled]="!puedeAvanzarTours"
+                    (click)="cambiarPaginaTours(1)">
+                    Siguiente
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+    }
+
+</main>

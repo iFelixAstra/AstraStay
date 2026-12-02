@@ -1,0 +1,629 @@
+
+<main class="reportes-page">
+
+    <!-- ENCABEZADO -->
+    <section class="page-header">
+        <div>
+            <span class="eyebrow">ANÁLISIS Y ESTADÍSTICAS</span>
+            <h1>Reportes</h1>
+            <p>Consulta el rendimiento y la actividad general de AstraStay.</p>
+        </div>
+    </section>
+
+    <!-- SELECTORES -->
+    <section class="content-card selector-card">
+
+        <div class="content-heading">
+            <div>
+                <h2>Centro de reportes</h2>
+                <p>Selecciona el reporte que deseas consultar.</p>
+            </div>
+        </div>
+
+        <div class="filters">
+            <button [class.selected]="reporteActivo === 'ingresos'"
+                (click)="seleccionarReporte('ingresos')">
+                <span class="material-icons">payments</span>
+                Ingresos
+            </button>
+
+            <button [class.selected]="reporteActivo === 'reservas'"
+                (click)="seleccionarReporte('reservas')">
+                <span class="material-icons">hotel</span>
+                Reservas
+            </button>
+
+            <button [class.selected]="reporteActivo === 'tours'"
+                (click)="seleccionarReporte('tours')">
+                <span class="material-icons">explore</span>
+                Tours
+            </button>
+
+            <button [class.selected]="reporteActivo === 'usuarios'"
+                (click)="seleccionarReporte('usuarios')">
+                <span class="material-icons">groups</span>
+                Usuarios
+            </button>
+        </div>
+
+    </section>
+
+    <!-- REPORTE -->
+    <section class="content-card report-content">
+
+        <div class="content-heading">
+            <div>
+                @switch (reporteActivo) {
+                    @case ('ingresos') {
+                        <h2>Reporte de ingresos</h2>
+                        <p>Ingresos registrados por hospedajes y tours.</p>
+                    }
+                    @case ('reservas') {
+                        <h2>Reporte de reservas</h2>
+                        <p>Reservaciones y ocupación de hospedajes.</p>
+                    }
+                    @case ('tours') {
+                        <h2>Rendimiento de tours</h2>
+                        <p>Participación, ingresos y demanda de actividades.</p>
+                    }
+                    @case ('usuarios') {
+                        <h2>Actividad de usuarios</h2>
+                        <p>Registros y distribución de usuarios del sistema.</p>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- FILTROS -->
+        <div class="date-filters">
+
+            <div class="date-field">
+                <label for="fechaInicio">Fecha inicial</label>
+                <input id="fechaInicio" type="date"
+                    [value]="fechaInicio"
+                    [max]="fechaFin"
+                    (change)="actualizarFechaInicio($event)">
+            </div>
+
+            <div class="date-field">
+                <label for="fechaFin">Fecha final</label>
+                <input id="fechaFin" type="date"
+                    [value]="fechaFin"
+                    [min]="fechaInicio"
+                    (change)="actualizarFechaFin($event)">
+            </div>
+
+            <button class="primary-button"
+                [disabled]="cargando"
+                (click)="cargarReporte()">
+                <span class="material-icons">filter_alt</span>
+                Consultar
+            </button>
+
+        </div>
+
+        @if (cargando) {
+            <div class="report-message">
+                <span class="loading-indicator"></span>
+                <p>Consultando información...</p>
+            </div>
+        }
+
+        @if (error && !cargando) {
+            <div class="report-error">{{ error }}</div>
+        }
+
+        @if (datos && !cargando && !error) {
+
+            <div class="report-result">
+
+                <div class="result-heading">
+                    <div>
+                        <h3>Resultados del período</h3>
+                        <p>
+                            {{ fechaInicio | date:'dd/MM/yyyy' }}
+                            al
+                            {{ fechaFin | date:'dd/MM/yyyy' }}
+                        </p>
+                    </div>
+                    <span class="result-badge">Datos actualizados</span>
+                </div>
+
+                <!-- ================================== -->
+                <!-- INGRESOS -->
+                <!-- ================================== -->
+                @if (reporteActivo === 'ingresos') {
+
+                    <div class="stats-container">
+
+                        <article class="stat-card">
+                            <div class="stat-icon income">
+                                <span class="material-icons">payments</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Ingresos totales</span>
+                                <strong>{{ datos.ingresos_totales | currency:'CRC':'symbol':'1.0-0' }}</strong>
+                                <small>Reservas no canceladas</small>
+                            </div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-icon lodging">
+                                <span class="material-icons">hotel</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Hospedajes</span>
+                                <strong>{{ datos.ingresos_por_tipo?.hospedajes | currency:'CRC':'symbol':'1.0-0' }}</strong>
+                                <small>Ingresos por alojamiento</small>
+                            </div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-icon tours">
+                                <span class="material-icons">explore</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Tours</span>
+                                <strong>{{ datos.ingresos_por_tipo?.tours | currency:'CRC':'symbol':'1.0-0' }}</strong>
+                                <small>Ingresos por actividades</small>
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <div class="charts-container">
+
+                        <article class="chart-card">
+                            <div class="content-heading">
+                                <div>
+                                    <h3>Ingresos mensuales</h3>
+                                    <p>Comparación de hospedajes y tours.</p>
+                                </div>
+                            </div>
+
+                            <div class="chart-legend">
+                                <span><i class="legend-dot lodging"></i>Hospedajes</span>
+                                <span><i class="legend-dot tours"></i>Tours</span>
+                            </div>
+
+                            @if (ingresosMensuales.length > 0) {
+                                <div class="monthly-chart">
+                                    @for (item of ingresosMensuales; track item.periodo) {
+                                        <div class="monthly-column">
+                                            <div class="monthly-bars">
+                                                <div class="monthly-bar lodging"
+                                                    [style.height.%]="porcentaje(item.hospedajes, ingresoMaximo)"
+                                                    [title]="'Hospedajes: ' + (item.hospedajes | currency:'CRC':'symbol':'1.0-0')">
+                                                </div>
+                                                <div class="monthly-bar tours"
+                                                    [style.height.%]="porcentaje(item.tours, ingresoMaximo)"
+                                                    [title]="'Tours: ' + (item.tours | currency:'CRC':'symbol':'1.0-0')">
+                                                </div>
+                                            </div>
+                                            <span>{{ nombreMes(item.periodo) }}</span>
+                                        </div>
+                                    }
+                                </div>
+                            } @else {
+                                <div class="empty-state">No hay ingresos registrados en este período.</div>
+                            }
+                        </article>
+
+                        <article class="chart-card">
+                            <div class="content-heading">
+                                <div>
+                                    <h3>Distribución de ingresos</h3>
+                                    <p>Participación por tipo de servicio.</p>
+                                </div>
+                            </div>
+
+                            <div class="distribution-list">
+                                <div class="distribution-item">
+                                    <div class="distribution-label">
+                                        <span>Hospedajes</span>
+                                        <strong>{{ porcentaje(datos.ingresos_por_tipo?.hospedajes, datos.ingresos_totales) | number:'1.0-1' }}%</strong>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill lodging"
+                                            [style.width.%]="porcentaje(datos.ingresos_por_tipo?.hospedajes, datos.ingresos_totales)">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="distribution-item">
+                                    <div class="distribution-label">
+                                        <span>Tours</span>
+                                        <strong>{{ porcentaje(datos.ingresos_por_tipo?.tours, datos.ingresos_totales) | number:'1.0-1' }}%</strong>
+                                    </div>
+                                    <div class="progress-track">
+                                        <div class="progress-fill tours"
+                                            [style.width.%]="porcentaje(datos.ingresos_por_tipo?.tours, datos.ingresos_totales)">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+
+                    </div>
+                }
+
+                <!-- ================================== -->
+                <!-- RESERVAS -->
+                <!-- ================================== -->
+                @if (reporteActivo === 'reservas') {
+
+                    <div class="stats-container">
+
+                        <article class="stat-card">
+                            <div class="stat-icon total">
+                                <span class="material-icons">book_online</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Total de reservas</span>
+                                <strong>{{ datos.total_reservas ?? 0 }}</strong>
+                                <small>Registradas en el período</small>
+                            </div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-icon rooms">
+                                <span class="material-icons">bed</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Habitaciones</span>
+                                <strong>{{ datos.ocupacion?.total_habitaciones ?? 0 }}</strong>
+                                <small>Habitaciones registradas</small>
+                            </div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-icon income">
+                                <span class="material-icons">hotel_class</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Ocupación</span>
+                                <strong>{{ datos.ocupacion?.porcentaje_ocupacion ?? 0 }}%</strong>
+                                <small>Por noches disponibles</small>
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <div class="charts-container">
+
+                        <article class="chart-card">
+                            <div class="content-heading">
+                                <div>
+                                    <h3>Reservas por estado</h3>
+                                    <p>Distribución de las reservaciones.</p>
+                                </div>
+                            </div>
+
+                            <div class="distribution-list">
+                                @for (item of reservasPorEstado; track item.estado) {
+                                    <div class="distribution-item">
+                                        <div class="distribution-label">
+                                            <span>{{ nombreEstado(item.estado) }}</span>
+                                            <strong>{{ item.cantidad }}</strong>
+                                        </div>
+                                        <div class="progress-track">
+                                            <div class="progress-fill lodging"
+                                                [style.width.%]="porcentaje(item.cantidad, datos.total_reservas)">
+                                            </div>
+                                        </div>
+                                    </div>
+                                } @empty {
+                                    <div class="empty-state">No hay reservas para mostrar.</div>
+                                }
+                            </div>
+                        </article>
+
+                        <article class="chart-card">
+                            <div class="content-heading">
+                                <div>
+                                    <h3>Ocupación de habitaciones</h3>
+                                    <p>Uso de las noches disponibles en el período.</p>
+                                </div>
+                            </div>
+
+                            <div class="occupancy-value">
+                                <strong>{{ datos.ocupacion?.porcentaje_ocupacion ?? 0 }}%</strong>
+                                <span>Ocupación calculada</span>
+                            </div>
+
+                            <div class="progress-track occupancy-track">
+                                <div class="progress-fill lodging"
+                                    [style.width.%]="porcentaje(datos.ocupacion?.porcentaje_ocupacion, 100)">
+                                </div>
+                            </div>
+
+                            <div class="occupancy-details">
+                                <div>
+                                    <span>Noches ocupadas</span>
+                                    <strong>{{ datos.ocupacion?.noches_ocupadas ?? 0 }}</strong>
+                                </div>
+                                <div>
+                                    <span>Noches disponibles</span>
+                                    <strong>{{ datos.ocupacion?.noches_disponibles ?? 0 }}</strong>
+                                </div>
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <article class="chart-card table-card">
+                        <div class="content-heading">
+                            <div>
+                                <h3>Hospedajes más reservados</h3>
+                                <p>Los alojamientos con mayor cantidad de reservas.</p>
+                            </div>
+                        </div>
+
+                        <div class="ranking-list">
+                            @for (item of hospedajesPopulares; track item.id_hospedaje) {
+                                <div class="ranking-item">
+                                    <div class="ranking-name">
+                                        <span class="ranking-number">{{ $index + 1 }}</span>
+                                        <strong>{{ item.nombre }}</strong>
+                                    </div>
+                                    <div class="ranking-value">
+                                        <div class="progress-track">
+                                            <div class="progress-fill lodging"
+                                                [style.width.%]="porcentaje(item.total_reservas, reservaMaxima)">
+                                            </div>
+                                        </div>
+                                        <strong>{{ item.total_reservas }}</strong>
+                                    </div>
+                                </div>
+                            } @empty {
+                                <div class="empty-state">No hay hospedajes reservados en este período.</div>
+                            }
+                        </div>
+                    </article>
+                }
+
+                <!-- ================================== -->
+                <!-- TOURS -->
+                <!-- ================================== -->
+                @if (reporteActivo === 'tours') {
+
+                    <div class="stats-container">
+
+                        <article class="stat-card">
+                            <div class="stat-icon total">
+                                <span class="material-icons">book_online</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Reservas de tours</span>
+                                <strong>{{ datos.resumen?.total_reservas ?? 0 }}</strong>
+                                <small>Reservas no canceladas</small>
+                            </div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-icon tours">
+                                <span class="material-icons">groups</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Participantes</span>
+                                <strong>{{ datos.resumen?.total_participantes ?? 0 }}</strong>
+                                <small>Personas inscritas</small>
+                            </div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-icon income">
+                                <span class="material-icons">payments</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Ingresos</span>
+                                <strong>{{ datos.resumen?.ingresos_totales | currency:'CRC':'symbol':'1.0-0' }}</strong>
+                                <small>Por reservas de tours</small>
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <article class="chart-card table-card">
+                        <div class="content-heading">
+                            <div>
+                                <h3>Tours más populares</h3>
+                                <p>Clasificados según la cantidad de participantes.</p>
+                            </div>
+                        </div>
+
+                        <div class="ranking-list">
+                            @for (item of toursPopulares; track item.id_tour) {
+                                <div class="ranking-item">
+                                    <div class="ranking-name">
+                                        <span class="ranking-number">{{ $index + 1 }}</span>
+                                        <div class="ranking-description">
+                                            <strong>{{ item.nombre }}</strong>
+                                            <small>{{ item.ubicacion }}</small>
+                                        </div>
+                                    </div>
+                                    <div class="ranking-value">
+                                        <div class="progress-track">
+                                            <div class="progress-fill tours"
+                                                [style.width.%]="porcentaje(item.total_participantes, participantesMaximos)">
+                                            </div>
+                                        </div>
+                                        <strong>{{ item.total_participantes }}</strong>
+                                    </div>
+                                </div>
+                            } @empty {
+                                <div class="empty-state">No hay tours reservados en este período.</div>
+                            }
+                        </div>
+                    </article>
+
+                    <article class="chart-card table-card">
+                        <div class="content-heading">
+                            <div>
+                                <h3>Salidas con mayor demanda</h3>
+                                <p>Ocupación y participación por salida programada.</p>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Tour</th>
+                                        <th>Fecha de salida</th>
+                                        <th>Participantes</th>
+                                        <th>Cupo</th>
+                                        <th>Ocupación</th>
+                                        <th>Ingresos</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (item of salidasPopulares; track item.id_salida) {
+                                        <tr>
+                                            <td>{{ item.tour }}</td>
+                                            <td>{{ item.fecha_hora_inicio | date:'dd/MM/yyyy HH:mm' }}</td>
+                                            <td>{{ item.participantes }}</td>
+                                            <td>{{ item.cupo_total }}</td>
+                                            <td>
+                                                <span class="percentage-tag">{{ item.porcentaje_ocupacion }}%</span>
+                                            </td>
+                                            <td class="price">{{ item.ingresos | currency:'CRC':'symbol':'1.0-0' }}</td>
+                                        </tr>
+                                    } @empty {
+                                        <tr>
+                                            <td colspan="6" class="empty-state">No hay salidas con reservas en este período.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                }
+
+                <!-- ================================== -->
+                <!-- USUARIOS -->
+                <!-- ================================== -->
+                @if (reporteActivo === 'usuarios') {
+
+                    <div class="stats-container">
+
+                        <article class="stat-card">
+                            <div class="stat-icon total">
+                                <span class="material-icons">person_add</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Nuevos usuarios</span>
+                                <strong>{{ datos.total_usuarios_periodo ?? 0 }}</strong>
+                                <small>Registrados en el período</small>
+                            </div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-icon income">
+                                <span class="material-icons">groups</span>
+                            </div>
+                            <div class="stat-info">
+                                <span>Total del sistema</span>
+                                <strong>{{ datos.total_usuarios_sistema ?? 0 }}</strong>
+                                <small>Usuarios registrados</small>
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <div class="charts-container">
+
+                        <article class="chart-card">
+                            <div class="content-heading">
+                                <div>
+                                    <h3>Usuarios por rol</h3>
+                                    <p>Distribución de los nuevos registros.</p>
+                                </div>
+                            </div>
+
+                            <div class="distribution-list">
+                                @for (item of usuariosPorRol; track item.rol) {
+                                    <div class="distribution-item">
+                                        <div class="distribution-label">
+                                            <span>{{ nombreEstado(item.rol) }}</span>
+                                            <strong>{{ item.cantidad }}</strong>
+                                        </div>
+                                        <div class="progress-track">
+                                            <div class="progress-fill lodging"
+                                                [style.width.%]="porcentaje(item.cantidad, datos.total_usuarios_periodo)">
+                                            </div>
+                                        </div>
+                                    </div>
+                                } @empty {
+                                    <div class="empty-state">No hay usuarios registrados en este período.</div>
+                                }
+                            </div>
+                        </article>
+
+                        <article class="chart-card">
+                            <div class="content-heading">
+                                <div>
+                                    <h3>Usuarios por estado</h3>
+                                    <p>Estado de las cuentas creadas en el período.</p>
+                                </div>
+                            </div>
+
+                            <div class="distribution-list">
+                                @for (item of usuariosPorEstado; track item.estado) {
+                                    <div class="distribution-item">
+                                        <div class="distribution-label">
+                                            <span>{{ nombreEstado(item.estado) }}</span>
+                                            <strong>{{ item.cantidad }}</strong>
+                                        </div>
+                                        <div class="progress-track">
+                                            <div class="progress-fill tours"
+                                                [style.width.%]="porcentaje(item.cantidad, datos.total_usuarios_periodo)">
+                                            </div>
+                                        </div>
+                                    </div>
+                                } @empty {
+                                    <div class="empty-state">No hay datos de usuarios para mostrar.</div>
+                                }
+                            </div>
+                        </article>
+
+                    </div>
+
+                    <article class="chart-card table-card">
+                        <div class="content-heading">
+                            <div>
+                                <h3>Registros mensuales</h3>
+                                <p>Usuarios nuevos por mes.</p>
+                            </div>
+                        </div>
+
+                        @if (registrosMensuales.length > 0) {
+                            <div class="simple-bar-chart">
+                                @for (item of registrosMensuales; track item.periodo) {
+                                    <div class="simple-bar-column">
+                                        <strong>{{ item.cantidad }}</strong>
+                                        <div class="simple-bar-background">
+                                            <div class="simple-bar"
+                                                [style.height.%]="porcentaje(item.cantidad, registrosMaximos)">
+                                            </div>
+                                        </div>
+                                        <span>{{ nombreMes(item.periodo) }}</span>
+                                    </div>
+                                }
+                            </div>
+                        } @else {
+                            <div class="empty-state">No hay registros mensuales para mostrar.</div>
+                        }
+                    </article>
+                }
+
+                <p class="report-note">
+                    Los resultados corresponden a las fechas seleccionadas y a los criterios de cálculo del reporte.
+                </p>
+
+            </div>
+        }
+
+    </section>
+
+</main>

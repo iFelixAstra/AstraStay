@@ -1,0 +1,128 @@
+<section class="app-container">
+
+    <!-- ENCABEZADO -->
+    <mat-toolbar class="header">
+
+        <button mat-icon-button class="menu-button" (click)="sidenav.toggle()" matTooltip="Abrir o cerrar menú">
+
+            <mat-icon>menu</mat-icon>
+
+        </button>
+
+        <a routerLink="/app/home" class="header-brand">
+            <span class="brand-symbol">✦</span>
+            AstraStay
+        </a>
+
+        <span class="header-spacer"></span>
+
+        <button mat-icon-button [matMenuTriggerFor]="userMenu" matTooltip="Opciones de usuario">
+
+            <mat-icon>account_circle</mat-icon>
+
+        </button>
+
+        
+<mat-menu #userMenu="matMenu">
+
+    @if (!authService.autenticado()) {
+
+        <button mat-menu-item (click)="abrirLogin()">
+            <mat-icon>login</mat-icon>
+            Iniciar sesión
+        </button>
+
+        <button mat-menu-item (click)="abrirRegistro()">
+            <mat-icon>person_add</mat-icon>
+            Crear cuenta
+        </button>
+
+    } @else {
+
+        <button mat-menu-item disabled>
+            <mat-icon>account_circle</mat-icon>
+            {{ authService.usuarioActual()?.correo }}
+        </button>
+
+        <button mat-menu-item (click)="cerrarSesion()">
+            <mat-icon>logout</mat-icon>
+            Cerrar sesión
+        </button>
+
+    }
+
+</mat-menu>
+
+
+    </mat-toolbar>
+
+
+    <!-- MENÚ LATERAL Y CONTENIDO -->
+    <mat-sidenav-container class="main-container">
+
+        <mat-sidenav #sidenav class="sidenav" mode="side" opened>
+
+            
+<div class="user-section">
+
+    <div class="user-avatar">
+        <mat-icon>person</mat-icon>
+    </div>
+
+    <div>
+        <p class="user-name">
+            {{ authService.usuarioActual()?.nombre || 'Invitado' }}
+        </p>
+
+        <span class="user-role">
+            @if (authService.usuarioActual(); as usuario) {
+                {{ usuario.rol === 'administrador' ? 'Administrador' : 'Cliente' }}
+            } @else {
+                Explora AstraStay
+            }
+        </span>
+    </div>
+
+</div>
+
+
+            <mat-divider></mat-divider>
+
+            <mat-nav-list>
+
+                <a mat-list-item *ngFor="let item of menuItems" [routerLink]="item.route" routerLinkActive="active-link"
+                    (click)="sidenav.mode === 'over' && sidenav.close()">
+
+                    <mat-icon matListItemIcon>
+                        {{ item.icon }}
+                    </mat-icon>
+
+                    <span matListItemTitle>
+                        {{ item.label }}
+                    </span>
+
+                </a>
+
+            </mat-nav-list>
+
+        </mat-sidenav>
+
+
+        <!-- CONTENIDO DINÁMICO -->
+        <mat-sidenav-content class="page-content">
+
+            <router-outlet />
+
+        </mat-sidenav-content>
+
+    </mat-sidenav-container>
+
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="footer">
+
+        © 2026 AstraStay. Todos los derechos reservados.
+
+    </footer>
+
+</section>

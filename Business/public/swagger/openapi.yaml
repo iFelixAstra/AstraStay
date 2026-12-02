@@ -1,0 +1,718 @@
+openapi: 3.0.3
+
+info:
+  title: AstraStay API
+  description: API REST para la plataforma de reservas de hospedajes y tours.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:9090
+    description: Servidor local de desarrollo
+
+tags:
+  - name: Autenticación
+    description: Registro, inicio y gestión de sesiones.
+
+paths:
+
+  /api/auth/register:
+    post:
+      tags:
+        - Autenticación
+      summary: Registrar un usuario
+      description: Registra una nueva cuenta con el rol cliente.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nombre
+                - apellidos
+                - correo
+                - telefono
+                - password
+              properties:
+                nombre:
+                  type: string
+                  example: Juan
+                apellidos:
+                  type: string
+                  example: Pérez
+                correo:
+                  type: string
+                  format: email
+                  example: juan@email.com
+                telefono:
+                  type: string
+                  example: "88887777"
+                password:
+                  type: string
+                  format: password
+                  example: "MiClave123"
+      responses:
+        '200':
+          description: Usuario registrado correctamente.
+        '400':
+          description: Datos JSON inválidos.
+        '422':
+          description: Errores de validación.
+        '502':
+          description: Servicio de datos no disponible.
+
+  /api/auth/login:
+    post:
+      tags:
+        - Autenticación
+      summary: Iniciar sesión
+      description: Verifica las credenciales y genera un token JWT.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - correo
+                - password
+              properties:
+                correo:
+                  type: string
+                  format: email
+                  example: admin@astrastay.com
+                password:
+                  type: string
+                  format: password
+                  example: "MiClave123"
+      responses:
+        '200':
+          description: Inicio de sesión correcto.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensaje:
+                    type: string
+                  token:
+                    type: string
+                  tipo:
+                    type: string
+                    example: Bearer
+                  expira_en:
+                    type: integer
+                    example: 3600
+                  usuario:
+                    type: object
+                    description: Información del usuario autenticado.
+        '400':
+          description: Datos de acceso inválidos.
+        '401':
+          description: Credenciales incorrectas.
+        '403':
+          description: Cuenta inactiva.
+        '502':
+          description: Servicio de datos no disponible.
+
+  /api/auth/logout/{id}:
+    delete:
+      tags:
+        - Autenticación
+      summary: Cerrar sesión
+      description: Solicita el cierre de sesión del usuario indicado.
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Solicitud procesada.
+        '401':
+          description: Token inválido o ausente.
+
+  /api/auth/refresh-session/{id}:
+    patch:
+      tags:
+        - Autenticación
+      summary: Actualizar sesión
+      description: Solicita la actualización de la sesión del usuario.
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Sesión actualizada.
+        '401':
+          description: Token inválido o ausente.
+
+
+  /api/usuarios:
+    get:
+      tags: [Usuarios]
+      summary: Consultar usuarios
+      responses:
+        '200':
+          description: Lista de usuarios.
+    post:
+      tags: [Usuarios]
+      summary: Registrar usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Usuario registrado.
+
+  /api/usuarios/{id}:
+    get:
+      tags: [Usuarios]
+      summary: Consultar usuario por ID
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Usuario encontrado.
+    put:
+      tags: [Usuarios]
+      summary: Actualizar usuario
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Usuario actualizado.
+    delete:
+      tags: [Usuarios]
+      summary: Eliminar usuario
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Usuario eliminado.
+
+  /api/usuarios/filter/{offset}/{limit}:
+    get:
+      tags: [Usuarios]
+      summary: Consultar usuarios paginados
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Usuarios y datos de paginación.
+
+  /api/hospedajes:
+    get:
+      tags: [Hospedajes]
+      summary: Consultar hospedajes
+      responses:
+        '200':
+          description: Lista de hospedajes.
+    post:
+      tags: [Hospedajes]
+      summary: Registrar hospedaje
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Hospedaje registrado.
+
+  /api/hospedajes/{id}:
+    get:
+      tags: [Hospedajes]
+      summary: Consultar hospedaje por ID
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Hospedaje encontrado.
+    put:
+      tags: [Hospedajes]
+      summary: Actualizar hospedaje
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Hospedaje actualizado.
+    delete:
+      tags: [Hospedajes]
+      summary: Eliminar hospedaje
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Hospedaje eliminado.
+
+  /api/hospedajes/filter/{offset}/{limit}:
+    get:
+      tags: [Hospedajes]
+      summary: Consultar hospedajes paginados
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Hospedajes y datos de paginación.
+
+  /api/habitaciones:
+    get:
+      tags: [Habitaciones]
+      summary: Consultar habitaciones
+      responses:
+        '200':
+          description: Lista de habitaciones.
+    post:
+      tags: [Habitaciones]
+      summary: Registrar habitación
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Habitación registrada.
+
+  /api/habitaciones/{id}:
+    get:
+      tags: [Habitaciones]
+      summary: Consultar habitación por ID
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Habitación encontrada.
+    put:
+      tags: [Habitaciones]
+      summary: Actualizar habitación
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Habitación actualizada.
+    delete:
+      tags: [Habitaciones]
+      summary: Eliminar habitación
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Habitación eliminada.
+
+  /api/habitaciones/filter/{offset}/{limit}:
+    get:
+      tags: [Habitaciones]
+      summary: Consultar habitaciones paginadas
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Habitaciones y datos de paginación.
+
+
+  /api/reservas-hospedaje:
+    get:
+      tags: [Reservas de hospedaje]
+      summary: Consultar reservas de hospedaje
+      responses:
+        '200':
+          description: Lista de reservas.
+    post:
+      tags: [Reservas de hospedaje]
+      summary: Crear reserva de hospedaje
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Reserva creada.
+
+  /api/reservas-hospedaje/disponibles:
+    get:
+      tags: [Reservas de hospedaje]
+      summary: Consultar hospedajes disponibles
+      responses:
+        '200':
+          description: Hospedajes disponibles.
+
+  /api/reservas-hospedaje/{id}:
+    get:
+      tags: [Reservas de hospedaje]
+      summary: Consultar reserva por ID
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Reserva encontrada.
+    put:
+      tags: [Reservas de hospedaje]
+      summary: Actualizar reserva
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Reserva actualizada.
+    delete:
+      tags: [Reservas de hospedaje]
+      summary: Eliminar reserva
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Reserva eliminada.
+
+  /api/reservas-hospedaje/filter/{offset}/{limit}:
+    get:
+      tags: [Reservas de hospedaje]
+      summary: Consultar reservas paginadas
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Reservas y datos de paginación.
+
+  /api/reservas-hospedaje/{id}/cancelar:
+    patch:
+      tags: [Reservas de hospedaje]
+      summary: Cancelar reserva
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Reserva cancelada.
+
+  /api/tours:
+    get:
+      tags: [Tours]
+      summary: Consultar tours
+      responses:
+        '200':
+          description: Lista de tours.
+    post:
+      tags: [Tours]
+      summary: Registrar tour
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Tour registrado.
+
+  /api/tours/{id}:
+    get:
+      tags: [Tours]
+      summary: Consultar tour por ID
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Tour encontrado.
+    put:
+      tags: [Tours]
+      summary: Actualizar tour
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Tour actualizado.
+    delete:
+      tags: [Tours]
+      summary: Eliminar tour
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Tour eliminado.
+
+  /api/tours/filter/{offset}/{limit}:
+    get:
+      tags: [Tours]
+      summary: Consultar tours paginados
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Tours y datos de paginación.
+
+
+  /api/salidas-tour:
+    get:
+      tags: [Salidas de tours]
+      summary: Consultar salidas de tours
+      responses:
+        '200':
+          description: Lista de salidas.
+    post:
+      tags: [Salidas de tours]
+      summary: Registrar salida de tour
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Salida registrada.
+
+  /api/salidas-tour/{id}:
+    get:
+      tags: [Salidas de tours]
+      summary: Consultar salida por ID
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Salida encontrada.
+    put:
+      tags: [Salidas de tours]
+      summary: Actualizar salida
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Salida actualizada.
+    delete:
+      tags: [Salidas de tours]
+      summary: Eliminar salida
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Salida eliminada.
+
+  /api/salidas-tour/filter/{offset}/{limit}:
+    get:
+      tags: [Salidas de tours]
+      summary: Consultar salidas paginadas
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Salidas y datos de paginación.
+
+  /api/salidas-tour/{id}/cancelar:
+    patch:
+      tags: [Salidas de tours]
+      summary: Cancelar salida de tour
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Salida cancelada.
+
+  /api/reservas-tour:
+    get:
+      tags: [Reservas de tours]
+      summary: Consultar reservas de tours
+      responses:
+        '200':
+          description: Lista de reservas.
+    post:
+      tags: [Reservas de tours]
+      summary: Crear reserva de tour
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Reserva creada.
+
+  /api/reservas-tour/{id}:
+    get:
+      tags: [Reservas de tours]
+      summary: Consultar reserva por ID
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Reserva encontrada.
+    put:
+      tags: [Reservas de tours]
+      summary: Actualizar reserva
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: Reserva actualizada.
+    delete:
+      tags: [Reservas de tours]
+      summary: Eliminar reserva
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Reserva eliminada.
+
+  /api/reservas-tour/filter/{offset}/{limit}:
+    get:
+      tags: [Reservas de tours]
+      summary: Consultar reservas paginadas
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Reservas y datos de paginación.
+
+  /api/reservas-tour/{id}/cancelar:
+    patch:
+      tags: [Reservas de tours]
+      summary: Cancelar reserva de tour
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: Reserva cancelada.
+
+  /api/reportes/ingresos:
+    get:
+      tags: [Reportes]
+      summary: Consultar reporte de ingresos
+      responses:
+        '200':
+          description: Información de ingresos por hospedajes y tours.
+
+  /api/reportes/reservas-hospedaje:
+    get:
+      tags: [Reportes]
+      summary: Consultar reporte de reservas de hospedaje
+      responses:
+        '200':
+          description: Estadísticas de reservas y ocupación.
+
+  /api/reportes/rendimiento-tours:
+    get:
+      tags: [Reportes]
+      summary: Consultar rendimiento de tours
+      responses:
+        '200':
+          description: Estadísticas de reservas, participantes e ingresos de tours.
+
+  /api/reportes/actividad-usuarios:
+    get:
+      tags: [Reportes]
+      summary: Consultar actividad de usuarios
+      responses:
+        '200':
+          description: Estadísticas de usuarios y registros.
+
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    Offset:
+      name: offset
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+    Limit:
+      name: limit
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+
+
+security:
+  - BearerAuth: []

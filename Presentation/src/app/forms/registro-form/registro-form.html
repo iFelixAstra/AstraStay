@@ -1,0 +1,185 @@
+<h2 mat-dialog-title>Crear una cuenta</h2>
+
+<form [formRoot]="frmRegistro">
+
+    <mat-dialog-content>
+
+        <section class="form-section">
+
+            <div class="registro-header">
+                <div class="registro-icon">✦</div>
+
+                <h3>Únete a AstraStay</h3>
+
+                <p>
+                    Crea tu cuenta para descubrir hospedajes, reservar habitaciones
+                    y disfrutar de experiencias turísticas.
+                </p>
+            </div>
+
+            <div class="form-row">
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Nombre</mat-label>
+
+                    <input
+                        matInput
+                        [formField]="frmRegistro.nombre"
+                        placeholder="Tu nombre"
+                        autocomplete="given-name">
+
+                    @if (frmRegistro.nombre().touched() && frmRegistro.nombre().invalid()) {
+                        <mat-error>
+                            {{ frmRegistro.nombre().errors()[0].message }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Apellidos</mat-label>
+
+                    <input
+                        matInput
+                        [formField]="frmRegistro.apellidos"
+                        placeholder="Tus apellidos"
+                        autocomplete="family-name">
+
+                    @if (frmRegistro.apellidos().touched() && frmRegistro.apellidos().invalid()) {
+                        <mat-error>
+                            {{ frmRegistro.apellidos().errors()[0].message }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+            </div>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Correo electrónico</mat-label>
+
+                <input
+                    matInput
+                    type="email"
+                    [formField]="frmRegistro.correo"
+                    placeholder="ejemplo@correo.com"
+                    autocomplete="email">
+
+                @if (frmRegistro.correo().touched() && frmRegistro.correo().invalid()) {
+                    <mat-error>
+                        {{ frmRegistro.correo().errors()[0].message }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Teléfono</mat-label>
+
+                <input
+                    matInput
+                    type="tel"
+                    [formField]="frmRegistro.telefono"
+                    placeholder="Ej. 8888-8888"
+                    autocomplete="tel">
+
+                @if (frmRegistro.telefono().touched() && frmRegistro.telefono().invalid()) {
+                    <mat-error>
+                        {{ frmRegistro.telefono().errors()[0].message }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+        </section>
+
+        <section class="form-section">
+
+            <div class="section-heading">
+                <h3>Seguridad de la cuenta</h3>
+                <p>Establece una contraseña para proteger tu cuenta.</p>
+            </div>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Contraseña</mat-label>
+
+                <input
+                    matInput
+                    [type]="mostrarPassword ? 'text' : 'password'"
+                    [formField]="frmRegistro.password"
+                    placeholder="Mínimo 8 caracteres"
+                    autocomplete="new-password">
+
+                <button
+                    mat-button
+                    matSuffix
+                    type="button"
+                    class="password-button"
+                    (click)="mostrarPassword = !mostrarPassword">
+
+                    {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
+
+                </button>
+
+                @if (frmRegistro.password().touched() && frmRegistro.password().invalid()) {
+                    <mat-error>
+                        {{ frmRegistro.password().errors()[0].message }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Confirmar contraseña</mat-label>
+
+                <input
+                    matInput
+                    [type]="mostrarConfirmacion ? 'text' : 'password'"
+                    [formField]="frmRegistro.confirmarPassword"
+                    placeholder="Repite tu contraseña"
+                    autocomplete="new-password">
+
+                <button
+                    mat-button
+                    matSuffix
+                    type="button"
+                    class="password-button"
+                    (click)="mostrarConfirmacion = !mostrarConfirmacion">
+
+                    {{ mostrarConfirmacion ? 'Ocultar' : 'Mostrar' }}
+
+                </button>
+
+                @if (frmRegistro.confirmarPassword().touched() && frmRegistro.confirmarPassword().invalid()) {
+                    <mat-error>
+                        {{ frmRegistro.confirmarPassword().errors()[0].message }}
+                    </mat-error>
+                }
+
+                @if (errorPassword()) {
+                    <mat-error>{{ errorPassword() }}</mat-error>
+                }
+
+            </mat-form-field>
+
+        </section>
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+
+        <button
+            mat-button
+            type="button"
+            (click)="cerrar()">
+            Cancelar
+        </button>
+
+        <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="registrar()">
+
+    Crear cuenta
+
+</button>
+
+    </mat-dialog-actions>
+
+</form>

@@ -1,0 +1,96 @@
+@host = http://localhost:9090/api
+
+### ==========================================
+### HOSPEDAJES
+### ==========================================
+
+GET {{host}}/hospedajes
+
+###
+
+POST {{host}}/auth/login
+
+{
+    "correo": "felix.prueba@example.com",
+    "password": "Prueba123"
+}
+
+###
+GET http://localhost:8080/api/hospedajes
+###
+
+GET {{host}}/hospedajes/filter/0/10
+
+###
+
+### ==========================================
+### HABITACIONES
+### ==========================================
+
+GET {{host}}/habitaciones
+
+###
+
+GET {{host}}/habitaciones/filter/0/10
+
+###
+
+### ==========================================
+### USUARIOS
+### ==========================================
+
+GET {{host}}/usuarios
+
+###
+
+GET {{host}}/usuarios/filter/0/10
+
+###
+
+### ==========================================
+### RESERVAS DE HOSPEDAJE
+### ==========================================
+
+GET {{host}}/reservas-hospedaje
+
+###
+
+GET {{host}}/reservas-hospedaje/filter/0/10
+
+###
+
+### ==========================================
+### TOURS
+### ==========================================
+
+GET {{host}}/tours
+
+###
+
+GET {{host}}/tours/filter/0/10
+
+###
+
+### ==========================================
+### SALIDAS DE TOUR
+### ==========================================
+
+GET {{host}}/salidas-tour
+
+###
+
+GET {{host}}/salidas-tour/filter/0/10
+
+###
+
+### ==========================================
+### RESERVAS DE TOUR
+### ==========================================
+
+GET {{host}}/reservas-tour
+
+###
+
+GET {{host}}/reservas-tour/filter/0/10
+
+###

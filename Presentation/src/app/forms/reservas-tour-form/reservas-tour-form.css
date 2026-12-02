@@ -1,0 +1,80 @@
+:host {
+    display: block;
+}
+
+mat-dialog-content {
+    max-height: 70vh;
+    padding: 8px 24px 20px;
+}
+
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 0;
+}
+
+.form-section h3 {
+    margin: 0;
+    color: #51436d;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.form-section p {
+    margin: 0 0 8px;
+    color: #898197;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+mat-form-field {
+    width: 100%;
+}
+
+.info-message {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f3eff9;
+    color: #65577a;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.info-message strong {
+    color: #51436d;
+    font-weight: 600;
+}
+
+.error-message {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #fff0f0;
+    color: #c62828;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+mat-dialog-actions {
+    padding: 16px 24px;
+    gap: 10px;
+}
+
+mat-dialog-actions button {
+    border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+    mat-dialog-content {
+        padding: 8px 16px 16px;
+    }
+
+    mat-dialog-actions {
+        padding: 12px 16px;
+    }
+}

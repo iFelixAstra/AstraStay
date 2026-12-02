@@ -1,0 +1,224 @@
+<main class="salidas-page">
+
+    <section class="page-header">
+        <div>
+            <span class="eyebrow">PROGRAMACIÓN</span>
+            <h1>Salidas de tours</h1>
+            <p>Consulta los horarios y cupos de las experiencias turísticas.</p>
+        </div>
+
+        @if (esAdministrador) {
+            <button class="primary-button" (click)="nuevoSalida()">
+                <span>＋</span>
+                Nueva salida
+            </button>
+        }
+    </section>
+
+    <section class="content-card">
+
+        <div class="content-heading">
+            <div>
+                <h2>Salidas disponibles</h2>
+                <p>Consulta los horarios y capacidades de cada experiencia.</p>
+            </div>
+        </div>
+
+        <div class="filters-container">
+
+            <div class="filter-group">
+                <label for="filtro-tour">Tour</label>
+                <select
+                    id="filtro-tour"
+                    [value]="filtros.id_tour"
+                    (change)="actualizarFiltro('id_tour', $event)">
+
+                    <option value="">Todos los tours</option>
+
+                    @for (tour of tours; track tour.id_tour) {
+                        <option [value]="tour.id_tour">
+                            {{ tour.nombre }}
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filtro-fecha">Fecha</label>
+                <input
+                    id="filtro-fecha"
+                    type="date"
+                    [value]="filtros.fecha"
+                    (change)="actualizarFiltro('fecha', $event)">
+            </div>
+
+            @if (esAdministrador) {
+                <div class="filter-group">
+                    <label for="filtro-estado">Estado</label>
+                    <select
+                        id="filtro-estado"
+                        [value]="filtros.estado"
+                        (change)="actualizarFiltro('estado', $event)">
+
+                        <option value="">Todos los estados</option>
+                        <option value="programada">Programada</option>
+                        <option value="cancelada">Cancelada</option>
+                        <option value="finalizada">Finalizada</option>
+                    </select>
+                </div>
+            }
+
+            <div class="filter-actions">
+                <button class="primary-button" (click)="aplicarFiltros()">
+                    Buscar
+                </button>
+
+                <button class="secondary-button" (click)="limpiarFiltros()">
+                    Limpiar
+                </button>
+            </div>
+
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tour</th>
+                        <th>Fecha</th>
+                        <th>Hora de inicio</th>
+                        <th>Hora de finalización</th>
+                        <th>Cupo total</th>
+                        <th>Estado</th>
+
+                        @if (esAdministrador) {
+                            <th>Acciones</th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (cargando) {
+                        <tr>
+                            <td [attr.colspan]="esAdministrador ? 7 : 6" class="empty-state">
+                                Cargando salidas...
+                            </td>
+                        </tr>
+                    } @else {
+
+                        @for (salida of salidas; track salida.id_salida) {
+                            <tr>
+                                <td>
+                                    <div class="tour-name">
+                                        <span class="tour-icon">◷</span>
+                                        <div>
+                                            <strong>{{ salida.tour }}</strong>
+                                            <small>ID salida: {{ salida.id_salida }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {{ salida.fecha_hora_inicio | date:'dd/MM/yyyy' }}
+                                </td>
+
+                                <td>
+                                    {{ salida.fecha_hora_inicio | date:'shortTime' }}
+                                </td>
+
+                                <td>
+                                    {{ salida.fecha_hora_fin | date:'shortTime' }}
+                                </td>
+
+                                <td>
+                                    <span class="capacity">
+                                        {{ salida.cupo_total }} personas
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span
+                                        class="status"
+                                        [class.scheduled]="salida.estado === 'programada'"
+                                        [class.finished]="salida.estado === 'finalizada'"
+                                        [class.cancelled]="salida.estado === 'cancelada'">
+                                        {{ salida.estado }}
+                                    </span>
+                                </td>
+
+                                @if (esAdministrador) {
+                                    <td>
+                                        <div class="actions">
+
+                                            <button
+                                                class="action-button edit"
+                                                title="Editar salida"
+                                                (click)="editarSalida(salida)">
+                                                ✎
+                                            </button>
+
+                                            @if (salida.estado === 'programada') {
+                                                <button
+                                                    class="action-button cancel"
+                                                    title="Cancelar salida"
+                                                    (click)="cancelarSalida(salida)">
+                                                    ×
+                                                </button>
+                                            }
+
+                                            <button
+                                                class="action-button delete"
+                                                title="Eliminar salida"
+                                                (click)="eliminarSalida(salida)">
+                                                Eliminar
+                                            </button>
+
+                                        </div>
+                                    </td>
+                                }
+                            </tr>
+                        } @empty {
+                            <tr>
+                                <td [attr.colspan]="esAdministrador ? 7 : 6" class="empty-state">
+                                    No se encontraron salidas.
+                                </td>
+                            </tr>
+                        }
+
+                    }
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination">
+            <span>
+                Mostrando {{ desde }} - {{ hasta }} de {{ totalSalidas }} salidas
+            </span>
+
+            <div class="pagination-actions">
+                <button
+                    class="secondary-button"
+                    [disabled]="!puedeRetroceder || cargando"
+                    (click)="cambiarPagina(-1)">
+                    Anterior
+                </button>
+
+                <span>
+                    Página {{ totalPaginas === 0 ? 0 : paginaActual + 1 }}
+                    de {{ totalPaginas }}
+                </span>
+
+                <button
+                    class="secondary-button"
+                    [disabled]="!puedeAvanzar || cargando"
+                    (click)="cambiarPagina(1)">
+                    Siguiente
+                </button>
+            </div>
+        </div>
+
+    </section>
+
+</main>

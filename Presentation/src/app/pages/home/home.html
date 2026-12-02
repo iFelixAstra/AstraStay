@@ -1,0 +1,333 @@
+
+<main class="dashboard-page">
+
+    <!-- Encabezado -->
+
+    <section class="page-header">
+        <div>
+            <span class="eyebrow">PANEL PRINCIPAL</span>
+            <h1>¡Bienvenido a AstraStay!</h1>
+            <p>Consulta el estado general de tu plataforma y administra tus servicios.</p>
+        </div>
+    </section>
+
+    <!-- Estadísticas -->
+
+    <section class="stats-container">
+
+        @for (stat of estadisticas; track stat.titulo) {
+            <article class="stat-card">
+                <div class="stat-icon" [class]=" 'stat-icon ' + stat.clase ">
+                    {{ stat.icono }}
+                </div>
+
+                <div class="stat-info">
+                    <span>{{ stat.titulo }}</span>
+
+                    <strong>
+                        @if (stat.clase === 'income') {
+                            {{ stat.valor | currency:'CRC':'symbol':'1.0-0' }}
+                        } @else {
+                            {{ stat.valor }}
+                        }
+                    </strong>
+
+                    <small>{{ stat.descripcion }}</small>
+                </div>
+            </article>
+        }
+
+    </section>
+
+    <!-- Gráficos -->
+
+    <section class="charts-container">
+
+        <!-- Reservas mensuales -->
+
+        <article class="content-card chart-card">
+
+            <div class="content-heading">
+                <div>
+                    <h2>Actividad de reservas</h2>
+                    <p>Comparación mensual de hospedajes y tours.</p>
+                </div>
+
+                <span class="chart-period">Año 2026</span>
+            </div>
+
+            <div class="chart-legend">
+                <span>
+                    <i class="legend-dot lodging"></i>
+                    Hospedajes
+                </span>
+
+                <span>
+                    <i class="legend-dot tours"></i>
+                    Tours
+                </span>
+            </div>
+
+            <div class="bar-chart">
+
+                @for (mes of reservasMensuales; track mes.mes) {
+                    <div class="bar-group">
+
+                        <div class="bars">
+                            <div
+                                class="bar lodging"
+                                [style.height.%]="mes.hospedaje">
+                            </div>
+
+                            <div
+                                class="bar tours"
+                                [style.height.%]="mes.tours">
+                            </div>
+                        </div>
+
+                        <span class="bar-label">{{ mes.mes }}</span>
+
+                    </div>
+                }
+
+            </div>
+
+        </article>
+
+        <!-- Ingresos mensuales -->
+
+        <article class="content-card chart-card">
+
+            <div class="content-heading">
+                <div>
+                    <h2>Ingresos mensuales</h2>
+                    <p>Comportamiento de los ingresos registrados.</p>
+                </div>
+
+                <span class="chart-period">Año 2026</span>
+            </div>
+
+            <div class="income-summary">
+                <strong>{{ totalIngresos | currency:'CRC':'symbol':'1.0-0' }}</strong>
+                <span>Ingresos acumulados</span>
+            </div>
+
+            <div class="income-chart">
+
+                @for (mes of ingresosMensuales; track mes.mes) {
+                    <div class="income-bar-group">
+
+                        <div class="income-bar-background">
+                            <div
+                                class="income-bar"
+                                [style.height.%]="mes.valor">
+                            </div>
+                        </div>
+
+                        <span>{{ mes.mes }}</span>
+
+                    </div>
+                }
+
+            </div>
+
+        </article>
+
+    </section>
+
+    <!-- Accesos rápidos -->
+
+    <section class="content-card shortcuts-card">
+
+        <div class="content-heading">
+            <div>
+                <h2>Accesos rápidos</h2>
+                <p>Accede directamente a las principales áreas del sistema.</p>
+            </div>
+        </div>
+
+        <div class="shortcuts-container">
+
+            <a routerLink="/app/hospedajes" class="shortcut">
+                <span class="shortcut-icon lodging">⌂</span>
+                <div>
+                    <strong>Hospedajes</strong>
+                    <small>Administrar hospedajes</small>
+                </div>
+                <span class="shortcut-arrow">›</span>
+            </a>
+
+            <a routerLink="/app/habitaciones" class="shortcut">
+                <span class="shortcut-icon rooms">▦</span>
+                <div>
+                    <strong>Habitaciones</strong>
+                    <small>Administrar habitaciones</small>
+                </div>
+                <span class="shortcut-arrow">›</span>
+            </a>
+
+            <a routerLink="/app/tours" class="shortcut">
+                <span class="shortcut-icon tours">◈</span>
+                <div>
+                    <strong>Tours</strong>
+                    <small>Administrar experiencias</small>
+                </div>
+                <span class="shortcut-arrow">›</span>
+            </a>
+
+            <a routerLink="/app/reservas" class="shortcut">
+                <span class="shortcut-icon reservations">▤</span>
+                <div>
+                    <strong>Reservas</strong>
+                    <small>Consultar reservaciones</small>
+                </div>
+                <span class="shortcut-arrow">›</span>
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Actividad reciente y próximas salidas -->
+
+    <section class="bottom-container">
+
+        <!-- Reservas recientes -->
+
+        <article class="content-card recent-card">
+
+            <div class="content-heading">
+                <div>
+                    <h2>Reservas recientes</h2>
+                    <p>Últimas reservaciones registradas.</p>
+                </div>
+
+                <a routerLink="/app/reservas" class="view-all">
+                    Ver todas →
+                </a>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Servicio</th>
+                            <th>Fecha</th>
+                            <th>Precio</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @for (reserva of reservasRecientes; track reserva.id) {
+                            <tr>
+                                <td>
+                                    <div class="client-info">
+                                        <span class="client-avatar">
+                                            {{ reserva.cliente.charAt(0) }}
+                                        </span>
+
+                                        <div>
+                                            <strong>{{ reserva.cliente }}</strong>
+                                            <small>#{{ reserva.id }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="service-info">
+                                        <strong>{{ reserva.detalle }}</strong>
+                                        <small>{{ reserva.tipo }}</small>
+                                    </div>
+                                </td>
+
+                                <td>{{ reserva.fecha | date:'dd/MM/yyyy' }}</td>
+
+                                <td class="price">
+                                    {{ reserva.precio | currency:'CRC':'symbol':'1.0-0' }}
+                                </td>
+
+                                <td>
+                                    <span
+                                        class="status"
+                                        [class.confirmed]="reserva.estado === 'Confirmada'"
+                                        [class.pending]="reserva.estado === 'Pendiente'"
+                                        [class.finished]="reserva.estado === 'Completada'"
+                                        [class.cancelled]="reserva.estado === 'Cancelada'"
+                                        [class.reserved]="reserva.estado === 'Reservada'">
+                                        {{ reserva.estado }}
+                                    </span>
+                                </td>
+                            </tr>
+                        } @empty {
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    No hay reservas recientes.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+
+        </article>
+
+        <!-- Próximas salidas -->
+
+        <article class="content-card upcoming-card">
+
+            <div class="content-heading">
+                <div>
+                    <h2>Próximas salidas</h2>
+                    <p>Tours programados próximamente.</p>
+                </div>
+
+                <a routerLink="/app/salidas" class="view-all">
+                    Ver todas →
+                </a>
+            </div>
+
+            <div class="upcoming-list">
+
+                @for (salida of proximasSalidas; track salida.tour) {
+                    <div class="upcoming-item">
+
+                        <div class="upcoming-icon">◈</div>
+
+                        <div class="upcoming-info">
+                            <strong>{{ salida.tour }}</strong>
+
+                            <span>
+                                {{ salida.fecha | date:'dd/MM/yyyy' }}
+                                · {{ salida.hora }}
+                            </span>
+
+                            <div class="capacity-bar">
+                                <div
+                                    class="capacity-progress"
+                                    [style.width.%]="((salida.cupos - salida.disponibles) / salida.cupos) * 100">
+                                </div>
+                            </div>
+
+                            <small>
+                                {{ salida.disponibles }} de {{ salida.cupos }} cupos disponibles
+                            </small>
+                        </div>
+
+                    </div>
+                } @empty {
+                    <div class="empty-state">
+                        No hay próximas salidas.
+                    </div>
+                }
+
+            </div>
+
+        </article>
+
+    </section>
+
+</main>

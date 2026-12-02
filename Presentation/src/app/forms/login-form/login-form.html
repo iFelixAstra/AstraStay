@@ -1,0 +1,89 @@
+<h2 mat-dialog-title>Bienvenido de nuevo</h2>
+
+<form [formRoot]="frmLogin">
+
+    <mat-dialog-content>
+
+        <section class="form-section">
+
+            <div class="login-header">
+                <div class="login-icon">✦</div>
+
+                <h3>Inicia sesión en AstraStay</h3>
+
+                <p>
+                    Ingresa tus datos para acceder a tu cuenta y administrar tus reservas.
+                </p>
+            </div>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Correo electrónico</mat-label>
+
+                <input
+                    matInput
+                    type="email"
+                    [formField]="frmLogin.correo"
+                    placeholder="ejemplo@correo.com"
+                    autocomplete="email">
+
+                @if (frmLogin.correo().touched() && frmLogin.correo().invalid()) {
+                    <mat-error>
+                        {{ frmLogin.correo().errors()[0].message }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Contraseña</mat-label>
+
+                <input
+                    matInput
+                    [type]="mostrarPassword ? 'text' : 'password'"
+                    [formField]="frmLogin.password"
+                    placeholder="Ingresa tu contraseña"
+                    autocomplete="current-password">
+
+                <button
+                    mat-button
+                    matSuffix
+                    type="button"
+                    class="password-button"
+                    (click)="mostrarPassword = !mostrarPassword">
+
+                    {{ mostrarPassword ? 'Ocultar' : 'Mostrar' }}
+
+                </button>
+
+                @if (frmLogin.password().touched() && frmLogin.password().invalid()) {
+                    <mat-error>
+                        {{ frmLogin.password().errors()[0].message }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+        </section>
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+
+        <button
+            mat-button
+            type="button"
+            (click)="cerrar()">
+            Cancelar
+        </button>
+
+        <button
+    mat-flat-button
+    color="primary"
+    type="button"
+    (click)="iniciarSesion()">
+
+    Iniciar sesión
+
+</button>
+
+    </mat-dialog-actions>
+
+</form>

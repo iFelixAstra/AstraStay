@@ -1,0 +1,159 @@
+<h2 mat-dialog-title>{{ titulo }}</h2>
+
+<form [formRoot]="frmHabitacion">
+    <mat-dialog-content>
+
+        <section class="form-section">
+            <h3>Información de la habitación</h3>
+            <p>Completa los datos generales de la habitación.</p>
+
+            <div class="form-row">
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Hospedaje</mat-label>
+
+                    <select matNativeControl [formField]="frmHabitacion.id_hospedaje">
+                        <option value="" disabled>Selecciona un hospedaje</option>
+
+                        @for (hospedaje of hospedajes; track hospedaje.id_hospedaje) {
+                            <option [value]="hospedaje.id_hospedaje">
+                                {{ hospedaje.nombre }}
+                            </option>
+                        }
+                    </select>
+
+                    @if (cargandoHospedajes) {
+                        <mat-hint>Cargando hospedajes...</mat-hint>
+                    } @else if (hospedajes.length === 0) {
+                        <mat-hint>No hay hospedajes activos disponibles.</mat-hint>
+                    }
+
+                    @if (frmHabitacion.id_hospedaje().touched() && frmHabitacion.id_hospedaje().invalid()) {
+                        <mat-error>
+                            {{ frmHabitacion.id_hospedaje().errors()[0].message }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Número de habitación</mat-label>
+                    <input
+                        matInput
+                        [formField]="frmHabitacion.numero"
+                        placeholder="Ej. 101">
+
+                    @if (frmHabitacion.numero().touched() && frmHabitacion.numero().invalid()) {
+                        <mat-error>
+                            {{ frmHabitacion.numero().errors()[0].message }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Tipo de habitación</mat-label>
+                    <input
+                        matInput
+                        [formField]="frmHabitacion.tipo"
+                        placeholder="Ej. Individual, Doble, Suite">
+
+                    @if (frmHabitacion.tipo().touched() && frmHabitacion.tipo().invalid()) {
+                        <mat-error>
+                            {{ frmHabitacion.tipo().errors()[0].message }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Capacidad máxima</mat-label>
+                    <input
+                        matInput
+                        type="number"
+                        [formField]="frmHabitacion.capacidad">
+
+                    <mat-hint>Cantidad de personas</mat-hint>
+
+                    @if (frmHabitacion.capacidad().touched() && frmHabitacion.capacidad().invalid()) {
+                        <mat-error>
+                            {{ frmHabitacion.capacidad().errors()[0].message }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+            </div>
+        </section>
+
+        <section class="form-section">
+            <h3>Detalles y tarifas</h3>
+            <p>Configura el precio, estado y descripción de la habitación.</p>
+
+            <div class="form-row">
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Precio por noche</mat-label>
+                    <span matTextPrefix>₡&nbsp;</span>
+
+                    <input
+                        matInput
+                        type="number"
+                        step="0.01"
+                        [formField]="frmHabitacion.precio_noche">
+
+                    @if (frmHabitacion.precio_noche().touched() && frmHabitacion.precio_noche().invalid()) {
+                        <mat-error>
+                            {{ frmHabitacion.precio_noche().errors()[0].message }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                    <mat-label>Estado</mat-label>
+
+                    <select matNativeControl [formField]="frmHabitacion.estado">
+                        <option value="disponible">Disponible</option>
+                        <option value="mantenimiento">Mantenimiento</option>
+                    </select>
+
+                    @if (frmHabitacion.estado().touched() && frmHabitacion.estado().invalid()) {
+                        <mat-error>
+                            {{ frmHabitacion.estado().errors()[0].message }}
+                        </mat-error>
+                    }
+                </mat-form-field>
+
+            </div>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Descripción</mat-label>
+
+                <textarea
+                    matInput
+                    rows="3"
+                    [formField]="frmHabitacion.descripcion"
+                    placeholder="Describe las características de la habitación...">
+                </textarea>
+
+                @if (frmHabitacion.descripcion().touched() && frmHabitacion.descripcion().invalid()) {
+                    <mat-error>
+                        {{ frmHabitacion.descripcion().errors()[0].message }}
+                    </mat-error>
+                }
+            </mat-form-field>
+
+        </section>
+
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end">
+        <button mat-button type="button" (click)="dialogRef.close()">
+            Cancelar
+        </button>
+
+        <button
+            mat-flat-button
+            color="primary"
+            type="submit"
+            [disabled]="cargandoHospedajes || hospedajes.length === 0">
+            {{ isEditing ? 'Guardar cambios' : 'Registrar habitación' }}
+        </button>
+    </mat-dialog-actions>
+</form>
